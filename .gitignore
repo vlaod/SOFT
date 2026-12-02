@@ -1,0 +1,19 @@
+# environment / secrets
+.env
+*.pem
+*.key
+
+# node / next
+node_modules/
+.next/
+out/
+
+# runtime data
+data/
+keys/
+
+# build flip markers
+web/.flip-*
+.env.bak.*
+.env.*.bak
+*.bak
