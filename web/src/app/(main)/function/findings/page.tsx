@@ -40,9 +40,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import { formatShortDateTime } from "@/lib/format";
 import { getLocalStorageValue, setLocalStorageValue } from "@/lib/local-storage.client";
+import { setVisibleInterval } from "@/lib/polling";
 import { statusMeta } from "@/lib/status";
 import type {
   ActiveFindingRetest,
@@ -73,8 +75,6 @@ import {
   VERIFICATION_META,
   VERIFICATION_STATUSES,
 } from "./_components/findings-table";
-import { setVisibleInterval } from "@/lib/polling";
-import { t } from "@/i18n";
 
 const FINDING_LIST_PREFERENCE_KEY = "center_finding_list_preferences";
 
@@ -452,18 +452,7 @@ export default function FindingsPage() {
       setAssetTree((current) => ({ ...current, loading: false }));
       toast.error(t("Failed to load the asset tree: {error}", { error: (e as Error).message }));
     }
-  }, [
-    company,
-    filterFingerprint,
-    reportState,
-    severity,
-    status,
-    verificationStatus,
-    vulnclass,
-    task,
-    query,
-    sort,
-  ]);
+  }, [company, filterFingerprint, reportState, severity, status, verificationStatus, vulnclass, task, query, sort]);
 
   const refreshGroups = React.useCallback(async () => {
     const requestFilter = filterFingerprint;
@@ -953,13 +942,13 @@ export default function FindingsPage() {
 
   const statCards = [
     { label: t("Total findings"), value: stats.total, icon: BugIcon },
-    { label: t("Pending"), value: stats.pending, tone: "text-amber-500", icon: ClockIcon },
-    { label: t("Submitted"), value: stats.submitted, tone: "text-amber-500", icon: FileUpIcon },
-    { label: t("Accepted"), value: stats.accepted, tone: "text-emerald-500", icon: CircleCheckIcon },
-    { label: t("Critical"), value: stats.critical, tone: "text-rose-600", icon: ShieldAlertIcon },
-    { label: t("High"), value: stats.high, tone: "text-red-500", icon: TriangleAlertIcon },
-    { label: t("Medium"), value: stats.medium, tone: "text-amber-500", icon: TriangleAlertIcon },
-    { label: t("Low"), value: stats.low, tone: "text-slate-500", icon: InfoIcon },
+    { label: t("Pending"), value: stats.pending, tone: "text-warning", icon: ClockIcon },
+    { label: t("Submitted"), value: stats.submitted, tone: "text-warning", icon: FileUpIcon },
+    { label: t("Accepted"), value: stats.accepted, tone: "text-success", icon: CircleCheckIcon },
+    { label: t("Critical"), value: stats.critical, tone: "text-critical", icon: ShieldAlertIcon },
+    { label: t("High"), value: stats.high, tone: "text-danger", icon: TriangleAlertIcon },
+    { label: t("Medium"), value: stats.medium, tone: "text-warning", icon: TriangleAlertIcon },
+    { label: t("Low"), value: stats.low, tone: "text-muted-foreground", icon: InfoIcon },
   ];
 
   // The "current filter" count in the export dialog: both views share the same filters, only the counting source differs.
@@ -1019,10 +1008,13 @@ export default function FindingsPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{t("Findings")}</h1>
-          <p className="text-muted-foreground text-sm">{t("Cross-task vulnerability overview")}</p>
+          <p className="mono-label text-primary/80">{"// FINDINGS REGISTRY"}</p>
+          <h1 className="mt-2 font-semibold text-xl tracking-tight">{t("Findings")}</h1>
+          <p className="mt-1 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.04em]">
+            {t("Cross-task vulnerability overview")}
+          </p>
         </div>
         <Tabs value={view} onValueChange={(v) => setView(v as FindingView)}>
           <TabsList>
@@ -1033,19 +1025,17 @@ export default function FindingsPage() {
         </Tabs>
       </div>
       <div className="flex flex-1 flex-col gap-4 md:gap-6">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-8">
+        <div className="grid grid-cols-2 gap-px overflow-hidden border border-border/70 bg-border/60 sm:grid-cols-4 lg:grid-cols-8">
           {statCards.map((stat) => {
             const StatIcon = stat.icon;
             return (
-              <Card key={stat.label} className="gap-1 py-4">
-                <CardHeader className="px-4">
-                  <CardDescription>{stat.label}</CardDescription>
-                  <CardTitle className={cn("flex items-center gap-2 text-2xl tabular-nums", stat.tone)}>
-                    <StatIcon className="size-5" aria-hidden="true" />
-                    {stat.value}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
+              <div key={stat.label} className="flex items-center justify-between gap-2 bg-card px-3 py-2.5">
+                <div className="min-w-0">
+                  <div className="mono-label truncate">{stat.label}</div>
+                  <div className={cn("mt-1 font-mono font-semibold text-xl tabular-nums", stat.tone)}>{stat.value}</div>
+                </div>
+                <StatIcon className={cn("size-4 shrink-0 opacity-50", stat.tone)} aria-hidden="true" />
+              </div>
             );
           })}
         </div>
@@ -1186,7 +1176,7 @@ export default function FindingsPage() {
           <div className="ml-auto flex items-center gap-3">
             {selectedIds.size > 0 && (
               <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground tabular-nums">
+                <span className="text-muted-foreground text-xs tabular-nums">
                   {t("{count} selected", { count: selectedIds.size })}
                 </span>
                 <Select
@@ -1262,7 +1252,7 @@ export default function FindingsPage() {
               </CardContent>
             </Card>
             <div className="flex min-w-0 flex-col gap-2">
-              <div className="flex min-w-0 flex-wrap items-center gap-1 text-sm text-muted-foreground">
+              <div className="flex min-w-0 flex-wrap items-center gap-1 text-muted-foreground text-sm">
                 <button
                   type="button"
                   className={cn("hover:text-foreground", assetScope === null && "font-medium text-foreground")}
@@ -1345,11 +1335,11 @@ export default function FindingsPage() {
                           return (
                             <span key={level} className="inline-flex items-center gap-1">
                               <StatusBadge domain="severity" value={level} dot />
-                              <span className="text-xs tabular-nums text-muted-foreground">{count}</span>
+                              <span className="text-muted-foreground text-xs tabular-nums">{count}</span>
                             </span>
                           );
                         })}
-                        <span className="text-xs tabular-nums text-muted-foreground">
+                        <span className="text-muted-foreground text-xs tabular-nums">
                           {formatShortDateTime(group.last_found_at, { seconds: false })}
                         </span>
                         {group.task_id !== null && (
@@ -1394,7 +1384,7 @@ export default function FindingsPage() {
             })}
             {groups.length === 0 && (
               <Card>
-                <CardContent className="py-12 text-center text-sm text-muted-foreground">
+                <CardContent className="py-12 text-center text-muted-foreground text-sm">
                   {t("No matching findings.")}
                 </CardContent>
               </Card>
@@ -1503,7 +1493,7 @@ export default function FindingsPage() {
 
           <div className="flex flex-col gap-5 py-1">
             <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted-foreground">{t("Export scope")}</span>
+              <span className="text-muted-foreground text-xs">{t("Export scope")}</span>
               <RadioGroup value={exportScope} onValueChange={(v) => setExportScope(v as typeof exportScope)}>
                 <label htmlFor="export-scope-filtered" className="flex items-center gap-2 text-sm">
                   <RadioGroupItem id="export-scope-filtered" value="filtered" />{" "}
@@ -1523,7 +1513,7 @@ export default function FindingsPage() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="text-xs text-muted-foreground">{t("Export format")}</span>
+              <span className="text-muted-foreground text-xs">{t("Export format")}</span>
               <RadioGroup value={exportFormat} onValueChange={(v) => setExportFormat(v as typeof exportFormat)}>
                 <label htmlFor="export-format-md-single" className="flex items-center gap-2 text-sm">
                   <RadioGroupItem id="export-format-md-single" value="md-single" />{" "}

@@ -1,29 +1,15 @@
 "use client";
 
 import * as React from "react";
+
 import type { Graph as G6Graph } from "@antv/g6";
-import {
-  AppWindow,
-  Building2,
-  Globe,
-  Link2,
-  type LucideIcon,
-  Radio,
-  RefreshCw,
-  Server,
-  Waypoints,
-} from "lucide-react";
+import { AppWindow, Building2, Globe, Link2, type LucideIcon, Radio, RefreshCw, Server, Waypoints } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import { statusMeta } from "@/lib/status";
@@ -39,13 +25,13 @@ type Kind = CoverageGraphNode["kind"];
 type KindMeta = { label: string; icon: LucideIcon; iconBg: string; hex: string; size: number };
 
 const kindMeta: Record<Kind, KindMeta> = {
-  company: { label: t("Company"), icon: Building2, iconBg: "bg-slate-500", hex: "#64748b", size: 46 },
-  root_domain: { label: t("Root domain"), icon: Globe, iconBg: "bg-indigo-500", hex: "#6366f1", size: 38 },
-  subdomain: { label: t("Subdomain"), icon: Waypoints, iconBg: "bg-blue-500", hex: "#3b82f6", size: 30 },
-  ip: { label: "IP", icon: Server, iconBg: "bg-cyan-600", hex: "#0891b2", size: 28 },
-  service: { label: t("Service"), icon: Radio, iconBg: "bg-amber-500", hex: "#f59e0b", size: 26 },
-  app: { label: t("App"), icon: AppWindow, iconBg: "bg-fuchsia-500", hex: "#d946ef", size: 26 },
-  endpoint: { label: t("Endpoint"), icon: Link2, iconBg: "bg-rose-500", hex: "#f43f5e", size: 20 },
+  company: { label: t("Company"), icon: Building2, iconBg: "bg-muted-foreground", hex: "#64748b", size: 46 },
+  root_domain: { label: t("Root domain"), icon: Globe, iconBg: "bg-chart-5", hex: "#6366f1", size: 38 },
+  subdomain: { label: t("Subdomain"), icon: Waypoints, iconBg: "bg-info", hex: "#3b82f6", size: 30 },
+  ip: { label: "IP", icon: Server, iconBg: "bg-info", hex: "#0891b2", size: 28 },
+  service: { label: t("Service"), icon: Radio, iconBg: "bg-warning", hex: "#f59e0b", size: 26 },
+  app: { label: t("App"), icon: AppWindow, iconBg: "bg-chart-5", hex: "#d946ef", size: 26 },
+  endpoint: { label: t("Endpoint"), icon: Link2, iconBg: "bg-critical", hex: "#f43f5e", size: 20 },
 };
 
 // G6 node icons use the platform's lucide icons: render lucide SVG paths (v1.22) as white-stroked
@@ -244,15 +230,15 @@ const nd = (d: unknown) => d as G6NodeDatum;
 
 // Tested = solid highlight; in scope but untested = gray; out of scope / folded = lighter gray + dashed stroke.
 function nodeFill(d: G6NodeDatum): string {
-  if (d.fold) return "#f1f5f9";
-  if (!d.inScope) return "#e2e8f0";
+  if (d.fold) return "rgba(148,163,184,0.35)";
+  if (!d.inScope) return "rgba(148,163,184,0.5)";
   if (d.tested) return kindMeta[d.kind].hex;
-  return "#94a3b8";
+  return "rgba(100,116,139,0.85)";
 }
 function nodeStroke(d: G6NodeDatum): string {
-  if (d.fold || !d.inScope) return "#94a3b8";
-  if (d.tested) return "#0f766e";
-  return "#64748b";
+  if (d.fold || !d.inScope) return "rgba(148,163,184,0.65)";
+  if (d.tested) return "#14b8a6";
+  return "rgba(148,163,184,0.95)";
 }
 
 // ---------------------------------------------------------------------------
@@ -262,8 +248,8 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
   if (children === undefined || children === null || children === "") return null;
   return (
     <div className="flex items-start gap-3 py-1 text-sm">
-      <span className="text-muted-foreground w-16 shrink-0">{label}</span>
-      <span className="text-foreground min-w-0 flex-1 break-words">{children}</span>
+      <span className="w-16 shrink-0 text-muted-foreground">{label}</span>
+      <span className="min-w-0 flex-1 break-words text-foreground">{children}</span>
     </div>
   );
 }
@@ -272,14 +258,14 @@ function RefList({ title, items }: { title: string; items: CoverageAssetRef[] })
   if (items.length === 0) return null;
   return (
     <div>
-      <h4 className="text-muted-foreground mb-1 text-xs font-medium">
+      <h4 className="mb-1 font-medium text-muted-foreground text-xs">
         {title} ({items.length})
       </h4>
       <div className="flex flex-col gap-1">
         {items.map((r) => (
           <div
             key={`${r.kind}-${r.id}`}
-            className="flex flex-wrap items-start gap-2 rounded-md bg-muted/50 px-2 py-1.5 text-xs"
+            className="flex flex-wrap items-start gap-2 rounded-[3px] bg-muted/50 px-2 py-1.5 text-xs"
           >
             <span className="shrink-0 font-mono text-muted-foreground">#{r.id}</span>
             {r.state && (
@@ -337,12 +323,17 @@ function AssetSheet({
           <>
             <SheetHeader className="border-b p-4">
               <div className="flex items-center gap-2.5 pr-8">
-                <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg shadow-sm", meta.iconBg)}>
+                <span
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-[4px] shadow-sm",
+                    meta.iconBg,
+                  )}
+                >
                   <Icon className="size-4 text-white" />
                 </span>
                 <div className="min-w-0">
                   <SheetTitle className="leading-tight">{meta.label}</SheetTitle>
-                  <span className="text-muted-foreground truncate font-mono text-xs" title={node.label}>
+                  <span className="truncate font-mono text-muted-foreground text-xs" title={node.label}>
                     {node.label}
                   </span>
                 </div>
@@ -351,17 +342,17 @@ function AssetSheet({
             <ScrollArea className="min-h-0 flex-1">
               <div className="flex w-full min-w-0 flex-col gap-4 p-4">
                 <section>
-                  <h4 className="text-muted-foreground mb-1 text-xs font-medium">{t("Properties")}</h4>
+                  <h4 className="mb-1 font-medium text-muted-foreground text-xs">{t("Properties")}</h4>
                   <DetailRow label={t("Type")}>{meta.label}</DetailRow>
                   <DetailRow label={t("Test status")}>
                     {node.in_scope ? (
                       node.tested ? (
-                        <span className="text-emerald-600 dark:text-emerald-400">{t("Tested")}</span>
+                        <span className="text-success">{t("Tested")}</span>
                       ) : (
-                        <span className="text-neutral-500">{t("Untested")}</span>
+                        <span className="text-muted-foreground">{t("Untested")}</span>
                       )
                     ) : (
-                      <span className="text-neutral-400">{t("Out of scope (connecting node)")}</span>
+                      <span className="text-muted-foreground">{t("Out of scope (connecting node)")}</span>
                     )}
                   </DetailRow>
                   <DetailRow label={t("Domain")}>{node.domain}</DetailRow>
@@ -369,7 +360,7 @@ function AssetSheet({
                   <DetailRow label="IP">{node.ip}</DetailRow>
                   <DetailRow label={t("Port")}>{node.port ? node.port : undefined}</DetailRow>
                   <DetailRow label="URL">
-                    {node.url ? <span className="font-mono text-xs break-all">{node.url}</span> : undefined}
+                    {node.url ? <span className="break-all font-mono text-xs">{node.url}</span> : undefined}
                   </DetailRow>
                   <DetailRow label={t("Title")}>{node.page_title}</DetailRow>
                   <DetailRow label={t("Status code")}>{node.status_code ? node.status_code : undefined}</DetailRow>
@@ -386,8 +377,8 @@ function AssetSheet({
                   </section>
                 )}
                 <section className="border-t pt-3">
-                  <h4 className="text-muted-foreground mb-1.5 text-xs font-medium">{t("Raw data")}</h4>
-                  <pre className="bg-muted/50 text-foreground max-w-full overflow-hidden rounded-md border p-3 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">
+                  <h4 className="mb-1.5 font-medium text-muted-foreground text-xs">{t("Raw data")}</h4>
+                  <pre className="max-w-full overflow-hidden whitespace-pre-wrap break-all rounded-[3px] border bg-muted/50 p-3 font-mono text-foreground text-xs leading-relaxed">
                     {raw}
                   </pre>
                 </section>
@@ -433,12 +424,12 @@ function FoldSheet({
                     key={n.key}
                     type="button"
                     onClick={() => onPick(n)}
-                    className="hover:bg-accent flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
+                    className="flex items-center gap-2 rounded-[3px] px-2 py-1.5 text-left text-sm hover:bg-accent"
                   >
                     <span
                       className={cn(
-                        "flex size-5 shrink-0 items-center justify-center rounded",
-                        n.tested ? meta.iconBg : "bg-neutral-400 dark:bg-neutral-600",
+                        "flex size-5 shrink-0 items-center justify-center rounded-[2px]",
+                        n.tested ? meta.iconBg : "bg-muted-foreground",
                       )}
                     >
                       <Icon className="size-3 text-white" />
@@ -446,7 +437,7 @@ function FoldSheet({
                     <span className="min-w-0 flex-1 truncate font-mono text-xs" title={n.label}>
                       {n.label}
                     </span>
-                    {n.tested && <span className="size-1.5 shrink-0 rounded-full bg-emerald-500" />}
+                    {n.tested && <span className="size-1.5 shrink-0 rounded-full bg-success" />}
                   </button>
                 ))}
               </div>
@@ -514,7 +505,10 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
   // Structure signature: rebuild the graph and re-run layout only when the visible node/edge set changes, to avoid needless jitter.
   const sig = React.useMemo(
     () =>
-      `${renderNodes.map((n) => `${n.key}:${n.fold ? "f" : n.node.tested ? "t" : "u"}`).sort().join(",")}|${renderEdges.length}`,
+      `${renderNodes
+        .map((n) => `${n.key}:${n.fold ? "f" : n.node.tested ? "t" : "u"}`)
+        .sort()
+        .join(",")}|${renderEdges.length}`,
     [renderNodes, renderEdges],
   );
 
@@ -550,7 +544,7 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
         container: containerRef.current,
         autoResize: true,
         autoFit: "view",
-        background: "#f0f2f7",
+        background: "rgba(0,0,0,0)",
         node: {
           style: {
             size: (d: unknown) => nd(d).size,
@@ -564,15 +558,15 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
             labelText: (d: unknown) => nd(d).lbl,
             labelFontSize: 10,
             labelPlacement: "bottom",
-            labelFill: "#475569",
+            labelFill: "#e2e8f0",
             labelBackground: true,
-            labelBackgroundFill: "rgba(255,255,255,0.75)",
+            labelBackgroundFill: "rgba(15,23,42,0.72)",
             labelBackgroundRadius: 3,
             labelPadding: [1, 3],
           },
         },
         edge: {
-          style: { stroke: "#cbd5e1", lineWidth: 1, endArrow: false },
+          style: { stroke: "rgba(148,163,184,0.5)", lineWidth: 1, endArrow: false },
         },
         layout: {
           type: "d3-force",
@@ -648,16 +642,15 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
       <div ref={containerRef} className="h-full w-full" />
 
       {/* Legend + stats + refresh (overlay) */}
-      <div className="bg-card/95 pointer-events-auto absolute top-3 left-3 flex max-w-[340px] flex-col gap-2.5 rounded-lg border p-3 text-xs shadow-sm backdrop-blur">
+      <div className="pointer-events-auto absolute top-3 left-3 flex max-w-[340px] flex-col gap-2.5 rounded-[4px] border bg-card/95 p-3 text-xs shadow-sm backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           {total > 0 ? (
             <span className="text-muted-foreground">
-              {t("In scope")} <span className="text-foreground font-semibold tabular-nums">{inScope}</span>
+              {t("In scope")} <span className="font-semibold text-foreground tabular-nums">{inScope}</span>
               {coverageEnabled && (
                 <>
                   {" "}
-                  · {t("Tested")}{" "}
-                  <span className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">{tested}</span>
+                  · {t("Tested")} <span className="font-semibold text-success tabular-nums">{tested}</span>
                 </>
               )}
             </span>
@@ -675,8 +668,8 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
             const m = kindMeta[k];
             const Icon = m.icon;
             return (
-              <span key={k} className="text-foreground inline-flex items-center gap-1.5">
-                <span className={cn("flex size-4 items-center justify-center rounded", m.iconBg)}>
+              <span key={k} className="inline-flex items-center gap-1.5 text-foreground">
+                <span className={cn("flex size-4 items-center justify-center rounded-[2px]", m.iconBg)}>
                   <Icon className="size-2.5 text-white" />
                 </span>
                 {m.label}
@@ -684,24 +677,26 @@ function GraphInner({ taskId, coverageEnabled = true }: { taskId: string; covera
             );
           })}
         </div>
-        <div className="border-border/60 text-muted-foreground flex flex-wrap gap-x-3 gap-y-1.5 border-t pt-2">
+        <div className="flex flex-wrap gap-x-3 gap-y-1.5 border-border/60 border-t pt-2 text-muted-foreground">
           {coverageEnabled && (
             <>
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-3 rounded-full bg-emerald-500" /> {t("Tested (highlighted)")}
+                <span className="size-3 rounded-full bg-success" /> {t("Tested (highlighted)")}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-3 rounded-full bg-neutral-400" /> {t("Untested")}
+                <span className="size-3 rounded-full bg-muted-foreground" /> {t("Untested")}
               </span>
             </>
           )}
           <span className="inline-flex items-center gap-1.5">
-            <span className="size-3 rounded-full border border-dashed border-neutral-400 bg-neutral-200" />{" "}
+            <span className="size-3 rounded-full border border-muted-foreground border-dashed bg-muted-foreground" />{" "}
             {t("Out of scope")}
           </span>
         </div>
-        <p className="text-muted-foreground/80 border-border/60 border-t pt-2 leading-relaxed">
-          {t('Force-directed layout; drag nodes and scroll to zoom. The gray "⋯" is a fold node — click it to expand more.')}
+        <p className="border-border/60 border-t pt-2 text-muted-foreground/80 leading-relaxed">
+          {t(
+            'Force-directed layout; drag nodes and scroll to zoom. The gray "⋯" is a fold node — click it to expand more.',
+          )}
         </p>
       </div>
 
@@ -723,7 +718,7 @@ export function CoverageGraphTab({ taskId, coverageEnabled = true }: { taskId: s
   return (
     <Card>
       <CardContent className="p-0">
-        <div className="h-[72vh] w-full overflow-hidden rounded-xl">
+        <div className="h-[72vh] w-full overflow-hidden rounded-[4px]">
           <GraphInner taskId={taskId} coverageEnabled={coverageEnabled} />
         </div>
       </CardContent>

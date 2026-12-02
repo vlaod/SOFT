@@ -40,13 +40,18 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild>
+            <SidebarMenuButton asChild className="h-10 gap-2.5">
               <Link prefetch={false} href="/function/tasks">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <picture className="contents">
-                  <img src="/logo.png" alt="Центр" width={40} height={40} className="shrink-0" />
+                  <img src="/logo.svg" alt="Центр" width={28} height={28} className="size-7 shrink-0 rounded-[4px]" />
                 </picture>
-                <span className="font-semibold text-base">{APP_CONFIG.name}</span>
+                <span className="flex min-w-0 flex-col leading-none">
+                  <span className="truncate font-semibold text-[15px] tracking-tight">{APP_CONFIG.name}</span>
+                  <span className="mt-1 font-mono text-[9px] text-muted-foreground uppercase tracking-[0.14em]">
+                    V{APP_CONFIG.version}
+                  </span>
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

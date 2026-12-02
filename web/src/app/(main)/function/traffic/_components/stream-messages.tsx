@@ -35,7 +35,7 @@ function hexDump(bytes: Uint8Array) {
 type FullPayload = { loading: boolean; text?: string; error?: string };
 
 const payloadClass =
-  "max-h-64 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-xs break-all whitespace-pre-wrap";
+  "max-h-64 overflow-auto rounded-[3px] bg-muted/50 p-2 font-mono text-xs break-all whitespace-pre-wrap";
 
 function StreamMessageRow({ message }: { message: TrafficStreamMessage }) {
   const [full, setFull] = React.useState<FullPayload | null>(null);
@@ -57,8 +57,8 @@ function StreamMessageRow({ message }: { message: TrafficStreamMessage }) {
 
   if (message.type === "meta") {
     return (
-      <div className="mx-5 my-3 space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3">
-        <div className="font-medium text-amber-700 text-xs dark:text-amber-400">
+      <div className="mx-5 my-3 space-y-1 rounded-[3px] border border-warning/40 bg-warning/10 p-3">
+        <div className="font-medium text-warning text-xs">
           {t("#{seq} Recording limit reached: later messages were not stored", { seq: message.seq })}
         </div>
         <pre className={payloadClass}>{message.payload}</pre>

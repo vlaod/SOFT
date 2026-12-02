@@ -1,17 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Центр">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#625cf2"/>
-      <stop offset="1" stop-color="#9b6bf0"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#111b25"/>
+      <stop offset="1" stop-color="#070b11"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.35" r="0.8">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.14"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    <radialGradient id="halo" cx="50%" cy="42%" r="58%">
+      <stop stop-color="#45e0f2" stop-opacity="0.13"/>
+      <stop offset="1" stop-color="#45e0f2" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#45e0f2" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#45e0f2" stop-opacity="0.48"/>
+      <stop offset="1" stop-color="#45e0f2" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="clip">
+      <rect x="16" y="16" width="480" height="480" rx="72"/>
+    </clipPath>
   </defs>
-  <rect x="8" y="8" width="496" height="496" rx="96" fill="url(#g)"/>
-  <rect x="8" y="8" width="496" height="496" rx="96" fill="url(#glow)"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-width="42"/>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="58"/>
-  <circle cx="256" cy="256" r="42" fill="#ffffff"/>
+
+  <rect x="16" y="16" width="480" height="480" rx="72" fill="url(#bg)"/>
+  <rect x="16" y="16" width="480" height="480" rx="72" fill="url(#halo)"/>
+
+  <g clip-path="url(#clip)" stroke="#45e0f2" stroke-opacity="0.07" stroke-width="1">
+    <path d="M56 16V496M96 16V496M136 16V496M176 16V496M216 16V496M256 16V496M296 16V496M336 16V496M376 16V496M416 16V496M456 16V496"/>
+    <path d="M16 56H496M16 96H496M16 136H496M16 176H496M16 216H496M16 256H496M16 296H496M16 336H496M16 376H496M16 416H496M16 456H496"/>
+  </g>
+
+  <g fill="none" stroke="#45e0f2">
+    <circle cx="256" cy="256" r="150" stroke-opacity="0.55" stroke-width="2"/>
+    <circle cx="256" cy="256" r="112" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="3 9"/>
+    <circle cx="256" cy="256" r="58" stroke-opacity="0.8" stroke-width="2"/>
+    <path d="M256 82V112M256 400V430M82 256H112M400 256H430" stroke-opacity="0.85" stroke-width="3"/>
+    <path d="M256 182V202M256 310V330M182 256H202M310 256H330" stroke-opacity="0.45" stroke-width="2"/>
+  </g>
+
+  <circle cx="256" cy="256" r="28" fill="#45e0f2" fill-opacity="0.16"/>
+  <circle cx="256" cy="256" r="15" fill="#45e0f2"/>
+
+  <rect x="30" y="254" width="452" height="3" fill="url(#scan)"/>
+
+  <rect x="17" y="17" width="478" height="478" rx="71" fill="none" stroke="#45e0f2" stroke-opacity="0.5" stroke-width="2"/>
 </svg>

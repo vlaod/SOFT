@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { ChevronRight } from "lucide-react";
-import { api } from "@/lib/api";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -29,6 +29,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { t } from "@/i18n";
+import { api } from "@/lib/api";
+import { setVisibleInterval } from "@/lib/polling";
 import { cn } from "@/lib/utils";
 import type {
   NavBadge,
@@ -37,7 +39,6 @@ import type {
   NavMainLinkItem,
   NavMainParentItem,
 } from "@/navigation/sidebar/sidebar-items";
-import { setVisibleInterval } from "@/lib/polling";
 
 interface NavMainProps {
   readonly items: readonly NavGroup[];
@@ -172,15 +173,20 @@ function InterceptPendingBadge() {
       try {
         const list = await api.interceptPending();
         if (live) setCount(list.length);
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
     poll();
     const stopPolling = setVisibleInterval(poll, 5000);
-    return () => { live = false; stopPolling(); };
+    return () => {
+      live = false;
+      stopPolling();
+    };
   }, []);
   if (count === 0) return null;
   return (
-    <SidebarMenuBadge className="flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold leading-none text-white shadow-sm ring-1 ring-amber-400/40">
+    <SidebarMenuBadge className="flex h-4.5 min-w-[18px] items-center justify-center rounded-[2px] border border-warning/40 bg-warning/15 px-1 font-mono font-semibold text-[10px] text-warning leading-none">
       {count > 99 ? "99+" : count}
     </SidebarMenuBadge>
   );
@@ -315,9 +321,9 @@ function NavItemBadge({ badge }: { badge?: NavBadge }) {
   return (
     <SidebarMenuBadge
       className={cn(
-        "rounded-sm border capitalize",
+        "rounded-[2px] border capitalize",
         badge === "new" &&
-          "border-green-600 text-green-600 peer-hover/menu-button:text-green-600 peer-data-active/menu-button:text-green-600",
+          "border-success/40 text-success peer-hover/menu-button:text-success peer-data-active/menu-button:text-success",
         badge === "soon" && "border-muted-foreground text-muted-foreground",
       )}
     >

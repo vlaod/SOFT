@@ -18,9 +18,9 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { t } from "@/i18n";
 import type { FindingAssetKind, FindingAssetNode } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { t } from "@/i18n";
 
 // Icons reuse the assets page's type mapping, so the same asset kind looks the same in both places.
 const KIND_ICON: Record<FindingAssetKind, LucideIcon> = {
@@ -291,23 +291,23 @@ export function AssetTree({
         type="button"
         onClick={() => onSelect(null)}
         className={cn(
-          "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm",
+          "flex items-center justify-between gap-2 rounded-[3px] px-2 py-1.5 text-left text-sm",
           selected === null ? "bg-accent font-medium" : "hover:bg-accent/50",
         )}
       >
         <span>{t("All assets")}</span>
-        <span className="text-xs tabular-nums text-muted-foreground">{findingTotal}</span>
+        <span className="text-muted-foreground text-xs tabular-nums">{findingTotal}</span>
       </button>
 
       <div className="max-h-[24rem] min-h-0 flex-1 overflow-y-auto pr-2 lg:max-h-[calc(100vh-16rem)]">
         <div className="flex flex-col">
           {rows}
-          {rows.length === 0 && <p className="px-2 py-8 text-center text-xs text-muted-foreground">{emptyHint}</p>}
+          {rows.length === 0 && <p className="px-2 py-8 text-center text-muted-foreground text-xs">{emptyHint}</p>}
         </div>
       </div>
 
       {truncated && (
-        <p className="px-1 text-xs text-muted-foreground">
+        <p className="px-1 text-muted-foreground text-xs">
           {t(
             "Too many assets; the {kinds} levels are hidden (their counts still roll up into the parents). Narrow with the filters or the filter box to see the full hierarchy.",
             { kinds: (droppedKinds ?? []).map((k) => KIND_LABEL[k as FindingAssetKind] ?? k).join(" / ") },
@@ -336,7 +336,7 @@ function AssetTreeRow({
   return (
     <div
       className={cn(
-        "group flex items-center gap-1 rounded-md pr-1 text-sm",
+        "group flex items-center gap-1 rounded-[3px] pr-1 text-sm",
         selected ? "bg-accent" : "hover:bg-accent/50",
       )}
       style={{ paddingLeft: `${node.depth * 10}px` }}
@@ -345,7 +345,7 @@ function AssetTreeRow({
         <button
           type="button"
           onClick={onToggle}
-          className="flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+          className="flex size-5 shrink-0 items-center justify-center rounded-[2px] text-muted-foreground hover:text-foreground"
           aria-label={open ? t("Collapse") : t("Expand")}
           aria-expanded={open}
         >
@@ -365,12 +365,12 @@ function AssetTreeRow({
       </button>
       <span className="flex shrink-0 items-center gap-1 text-xs tabular-nums">
         {node.critical > 0 && (
-          <span className="text-rose-600" title={t("Critical {count}", { count: node.critical })}>
+          <span className="text-critical" title={t("Critical {count}", { count: node.critical })}>
             {node.critical}
           </span>
         )}
         {node.high > 0 && (
-          <span className="text-red-500" title={t("High {count}", { count: node.high })}>
+          <span className="text-danger" title={t("High {count}", { count: node.high })}>
             {node.high}
           </span>
         )}

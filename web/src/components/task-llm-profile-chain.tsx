@@ -124,18 +124,22 @@ export function TaskLLMProfileChain({
                 )}
           </p>
           {rotate && value.length < 2 && (
-            <p className="text-amber-600 text-xs">{t("Select at least two profiles to distribute work across providers.")}</p>
+            <p className="text-warning text-xs">
+              {t("Select at least two profiles to distribute work across providers.")}
+            </p>
           )}
           {rotate && workerBinding != null && (
-            <p role="alert" className="text-amber-600 text-xs">
+            <p role="alert" className="text-warning text-xs">
               {t(
                 "Worker has a fixed model binding, which overrides rotation. Set Worker’s model to follow the task in Agent settings to use these profiles.",
               )}
             </p>
           )}
           {rotate && bindingCheckFailed && (
-            <p className="text-amber-600 text-xs">
-              {t("Worker binding could not be checked. A fixed Worker model overrides rotation; verify Agent settings.")}
+            <p className="text-warning text-xs">
+              {t(
+                "Worker binding could not be checked. A fixed Worker model overrides rotation; verify Agent settings.",
+              )}
             </p>
           )}
           {rotate && (
@@ -196,7 +200,7 @@ export function TaskLLMProfileChain({
           {t("When no profile is set, the task follows the agent or the global active profile.")}
         </p>
       ) : (
-        <div className="flex flex-col divide-y rounded-lg border">
+        <div className="flex flex-col divide-y rounded-[4px] border">
           {value.map((id, index) => {
             const profile = profilesByID.get(id);
             return (
@@ -208,7 +212,9 @@ export function TaskLLMProfileChain({
                 <div className="min-w-0 sm:flex-1">
                   <p className="truncate font-medium text-sm">{profile?.name ?? t("Profile #{id}", { id })}</p>
                   <div className="flex min-w-0 items-center gap-2">
-                    <p className="truncate text-muted-foreground text-xs">{profile?.model ?? t("Profile unavailable")}</p>
+                    <p className="truncate text-muted-foreground text-xs">
+                      {profile?.model ?? t("Profile unavailable")}
+                    </p>
                   </div>
                 </div>
                 {rotate ? (

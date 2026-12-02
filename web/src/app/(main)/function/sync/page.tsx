@@ -13,9 +13,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import type { SSProject, SSTask } from "@/lib/types";
-import { t } from "@/i18n";
 
 type SSStatus = {
   exists: boolean;
@@ -159,12 +159,12 @@ function DataSourceCard({
         ) : (
           <>
             {!status.configured && (
-              <p className="text-amber-600 text-sm dark:text-amber-500">
+              <p className="text-sm text-warning">
                 {t("The data source is created but not configured; fill in the MCP URL and API key, then enable it.")}
               </p>
             )}
             {status.configured && !status.enabled && (
-              <p className="text-amber-600 text-sm dark:text-amber-500">
+              <p className="text-sm text-warning">
                 {t("The data source is configured but not enabled; it will be enabled automatically on save.")}
               </p>
             )}
@@ -207,7 +207,7 @@ function StatusBadge({ status, loading }: { status: SSStatus | null; loading: bo
   if (!status.enabled) return <Badge variant="outline">{t("Not enabled")}</Badge>;
   if (status.reachable)
     return (
-      <Badge className="bg-emerald-600 hover:bg-emerald-600">
+      <Badge className="bg-success hover:bg-success">
         <CheckCircle2Icon className="mr-1 size-3" /> {t("Connected")}
       </Badge>
     );
@@ -411,7 +411,7 @@ function SyncWorkbench() {
         </div>
 
         {/* List */}
-        <div className="rounded-md border">
+        <div className="rounded-[3px] border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -463,7 +463,7 @@ function SyncResult({ result }: { result: Awaited<ReturnType<typeof api.ssSync>>
   const synced = result.synced ?? {};
   const labels: Record<string, string> = { subdomain: t("Subdomain"), service: t("Service"), app: t("App"), ip: "IP" };
   return (
-    <div className="space-y-2 rounded-md border bg-muted/40 p-3 text-sm">
+    <div className="space-y-2 rounded-[3px] border bg-muted/40 p-3 text-sm">
       <div className="flex flex-wrap gap-3">
         {Object.entries(synced).map(([k, v]) => (
           <Badge key={k} variant="secondary">
@@ -477,7 +477,7 @@ function SyncResult({ result }: { result: Awaited<ReturnType<typeof api.ssSync>>
         </p>
       )}
       {result.warnings && result.warnings.length > 0 && (
-        <ul className="list-inside list-disc text-amber-600 dark:text-amber-500">
+        <ul className="list-inside list-disc text-warning">
           {result.warnings.map((wm) => (
             <li key={wm}>{wm}</li>
           ))}

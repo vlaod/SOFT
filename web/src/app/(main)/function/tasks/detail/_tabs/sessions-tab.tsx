@@ -50,10 +50,12 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useSideQuestions } from "@/hooks/use-side-questions";
+import { intlLocale, t } from "@/i18n";
 import { api, sseUrl } from "@/lib/api";
 import { shouldSubmitOnKey, useChatSendMode } from "@/lib/chat-send-mode";
 import { formatBytes, formatDurationMs, formatTokens } from "@/lib/format";
 import { MOCK } from "@/lib/mock/enabled";
+import { setVisibleInterval } from "@/lib/polling";
 import { isBtwCommand } from "@/lib/side-questions";
 import { taskAssetSourceLabel, taskAssetTypeLabel } from "@/lib/task-assets";
 import type {
@@ -70,8 +72,6 @@ import type {
   TokenTotal,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { setVisibleInterval } from "@/lib/polling";
-import { intlLocale, t } from "@/i18n";
 
 // resolutionLabel names the LLM a session runs on. The badge shows this alone and
 // keeps the model id in its tooltip. Env-backed configs can arrive without a name,
@@ -173,19 +173,19 @@ function mergeBySeq(current: Activity[], incoming: Activity[]): Activity[] {
 function statusIcon(status: SessionStatus) {
   switch (status) {
     case "running": // executing
-      return <Loader2Icon className="size-3.5 animate-spin text-blue-500" />;
+      return <Loader2Icon className="size-3.5 animate-spin text-info" />;
     case "paused":
-      return <PauseIcon className="size-3.5 text-amber-500" />;
+      return <PauseIcon className="size-3.5 text-warning" />;
     case "pending": // open to claim (open intent)
       return <ClockIcon className="size-3.5 text-muted-foreground" />;
     case "done": // completed
-      return <CircleCheckIcon className="size-3.5 text-emerald-500" />;
+      return <CircleCheckIcon className="size-3.5 text-success" />;
     case "stopped": // cancelled/stopped (terminated by the planner)
-      return <CircleSlashIcon className="size-3.5 text-amber-500" />;
+      return <CircleSlashIcon className="size-3.5 text-warning" />;
     case "blocked": // error
-      return <CircleXIcon className="size-3.5 text-red-500" />;
+      return <CircleXIcon className="size-3.5 text-danger" />;
     case "exhausted": // steps exhausted (hit max_turns)
-      return <ZapOffIcon className="size-3.5 text-violet-500" />;
+      return <ZapOffIcon className="size-3.5 text-chart-5" />;
     case "deleted": // soft-deleted by the user
       return <CircleSlashIcon className="size-3.5 text-muted-foreground" />;
   }
@@ -350,7 +350,7 @@ function SessionItem({
   ) : s.role === "worker" ? (
     statusIcon(s.status)
   ) : s.live ? (
-    <Loader2Icon className="size-3.5 animate-spin text-blue-500" />
+    <Loader2Icon className="size-3.5 animate-spin text-info" />
   ) : null;
 
   const cancellable =
@@ -362,7 +362,7 @@ function SessionItem({
   return (
     <div
       className={cn(
-        "group/session flex w-full items-center rounded-md transition-colors",
+        "group/session flex w-full items-center rounded-[3px] transition-colors",
         active ? "bg-accent text-accent-foreground" : "hover:bg-accent/50",
       )}
     >
@@ -373,7 +373,7 @@ function SessionItem({
       >
         {icon ?? <span className="size-3.5 shrink-0" />}
         {s.intent_id && (
-          <span className="shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-[10px] tabular-nums text-muted-foreground">
+          <span className="shrink-0 rounded-[2px] bg-muted px-1 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
             #{s.intent_id}
           </span>
         )}
@@ -383,7 +383,7 @@ function SessionItem({
           </Badge>
         )}
         <span
-          className={cn("min-w-0 flex-1 truncate text-sm font-medium", deleted && "text-muted-foreground line-through")}
+          className={cn("min-w-0 flex-1 truncate font-medium text-sm", deleted && "text-muted-foreground line-through")}
         >
           {displayTitle}
         </span>
@@ -392,15 +392,15 @@ function SessionItem({
             {t("Deleted")}
           </Badge>
         )}
-        {hasPending && <ShieldAlertIcon className="size-3.5 shrink-0 text-amber-500" />}
+        {hasPending && <ShieldAlertIcon className="size-3.5 shrink-0 text-warning" />}
         {!active && unread ? (
-          <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-blue-500/15 px-1 text-[10px] font-medium tabular-nums text-blue-600 dark:text-blue-400">
+          <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-info/15 px-1 font-medium text-[10px] text-info tabular-nums">
             {unread > 99 ? "99+" : unread}
           </span>
         ) : null}
         {s.live && (
-          <span className="inline-flex items-center gap-1 rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400">
-            <span className="size-1 animate-pulse rounded-full bg-blue-500" />
+          <span className="inline-flex items-center gap-1 rounded-[2px] bg-info/15 px-1.5 py-0.5 font-medium text-[10px] text-info">
+            <span className="size-1 animate-pulse rounded-full bg-info" />
             {t("Live")}
           </span>
         )}
@@ -453,11 +453,11 @@ function WorkerAssetBadge({ assets }: { assets: IntentAsset[] }) {
           {displayAssets.map((asset) => (
             <div key={`${asset.intent_id}-${asset.asset_id}`} className="min-w-0">
               <div className="break-all font-mono text-xs">{asset.label.trim() || `#${asset.asset_id}`}</div>
-              <div className="mt-0.5 text-xs text-muted-foreground">
+              <div className="mt-0.5 text-muted-foreground text-xs">
                 {taskAssetTypeLabel(asset.type)} · {taskAssetSourceLabel(asset.source)}
                 {asset.inherited ? ` · ${t("from source task #{id}", { id: asset.source_task_id ?? "" })}` : ""}
               </div>
-              <div className="mt-0.5 [overflow-wrap:anywhere] text-xs">{asset.source_summary}</div>
+              <div className="mt-0.5 text-xs [overflow-wrap:anywhere]">{asset.source_summary}</div>
             </div>
           ))}
         </div>
@@ -612,7 +612,11 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
         } else {
           // Soft delete: the intent is set to deleted with the reason recorded; nodes and output are kept.
           patchIntentState(session.intent_id, "deleted");
-          toast.success(t("Worker #{id} deleted (reason recorded; the planner will re-plan accordingly)", { id: session.intent_id }));
+          toast.success(
+            t("Worker #{id} deleted (reason recorded; the planner will re-plan accordingly)", {
+              id: session.intent_id,
+            }),
+          );
           setCancelReason("");
         }
       } catch (error) {
@@ -1571,7 +1575,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
         )}
       >
         {/* Left: session list */}
-        <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border bg-card">
+        <div className="flex min-h-0 flex-col overflow-hidden rounded-[4px] border bg-card">
           <div className="border-b px-3 py-2">
             <div className="flex items-center justify-between gap-2">
               <button
@@ -1579,7 +1583,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                 onClick={() => setListOpen((open) => !open)}
                 aria-expanded={listOpen}
                 aria-controls="session-list-panel"
-                className="flex min-w-0 flex-1 items-center gap-1 text-left text-xs font-medium text-muted-foreground lg:pointer-events-none"
+                className="flex min-w-0 flex-1 items-center gap-1 text-left font-medium text-muted-foreground text-xs lg:pointer-events-none"
               >
                 <ChevronDownIcon
                   className={cn("size-3.5 shrink-0 transition-transform lg:hidden", !listOpen && "-rotate-90")}
@@ -1591,7 +1595,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                       · {activeDisplayTitle}
                     </span>
                     {hiddenUnread > 0 && (
-                      <span className="inline-flex min-w-4 shrink-0 items-center justify-center rounded-full bg-blue-500/15 px-1 text-[10px] font-medium tabular-nums text-blue-600 lg:hidden dark:text-blue-400">
+                      <span className="inline-flex min-w-4 shrink-0 items-center justify-center rounded-full bg-info/15 px-1 font-medium text-[10px] text-info tabular-nums lg:hidden">
                         {hiddenUnread > 99 ? "99+" : hiddenUnread}
                       </span>
                     )}
@@ -1602,7 +1606,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                 <span
                   className={cn(
                     "inline-flex items-center gap-1 text-[10px]",
-                    sseLive ? "text-emerald-500" : "text-amber-500",
+                    sseLive ? "text-success" : "text-warning",
                   )}
                   title={
                     sseLive
@@ -1612,7 +1616,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                 >
                   {sseLive ? (
                     <>
-                      <span className="size-1 animate-pulse rounded-full bg-emerald-500" />
+                      <span className="size-1 animate-pulse rounded-full bg-success" />
                       {t("Live")}
                     </>
                   ) : (
@@ -1627,7 +1631,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
             {taskTokens && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div className="mt-2 flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                  <div className="mt-2 flex min-w-0 flex-wrap items-center gap-1 text-muted-foreground text-xs">
                     <span>{t("Task total")}</span>
                     <span>·</span>
                     <TokenMetrics
@@ -1652,7 +1656,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
             id="session-list-panel"
             type="auto"
             className={cn(
-              "min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!",
+              "[&_[data-slot=scroll-area-viewport]>div]:block! min-h-0 flex-1",
               !listOpen && "max-lg:hidden",
             )}
           >
@@ -1663,7 +1667,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                 const Meta = roleMeta[role];
                 return (
                   <div key={role} className="flex flex-col gap-0.5">
-                    <div className="flex items-center gap-1.5 px-2 py-1 text-xs font-medium text-muted-foreground">
+                    <div className="flex items-center gap-1.5 px-2 py-1 font-medium text-muted-foreground text-xs">
                       <Meta.icon className="size-3.5" />
                       {Meta.label}
                       {role === "mainagent" && (
@@ -1673,7 +1677,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                           disabled={creatingMain}
                           title={t("New main agent session (clears context, task state preserved)")}
                           aria-label={t("New main agent session")}
-                          className="ml-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-accent/60 hover:text-foreground disabled:opacity-50"
+                          className="ml-auto flex items-center gap-1 rounded-[2px] px-1.5 py-0.5 text-[11px] text-muted-foreground hover:bg-accent/60 hover:text-foreground disabled:opacity-50"
                         >
                           {creatingMain ? (
                             <Loader2Icon className="size-3.5 animate-spin" />
@@ -1714,7 +1718,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                         type="button"
                         onClick={loadOlderIntents}
                         disabled={loadingOlderIntents}
-                        className="mt-0.5 flex items-center justify-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent/50"
+                        className="mt-0.5 flex items-center justify-center gap-1 rounded-[3px] px-2 py-1 text-muted-foreground text-xs hover:bg-accent/50"
                       >
                         {loadingOlderIntents ? (
                           <Loader2Icon className="size-3.5 animate-spin" />
@@ -1728,7 +1732,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                 );
               })}
               {mainLoaded && !workerSessions.length && (
-                <div className="px-2 py-1 text-xs text-muted-foreground">{t("No running worker sessions.")}</div>
+                <div className="px-2 py-1 text-muted-foreground text-xs">{t("No running worker sessions.")}</div>
               )}
             </div>
           </ScrollArea>
@@ -1743,7 +1747,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
               : activeDisplayTitle
           }
         >
-          <div className="flex min-h-0 flex-1 min-w-0 flex-col overflow-hidden rounded-lg border bg-card">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[4px] border bg-card">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b px-3 py-2 sm:px-4 sm:py-2.5">
               {(() => {
                 const isWorker = active.role === "worker";
@@ -1751,7 +1755,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                 // Worker: the intent moved into the transcript as a message, so the
                 // header shows a stable generic label (intent JSON stays on hover).
                 const title = isWorker ? t("Worker execution session") : active.title;
-                const titleEl = <span className="min-w-0 truncate text-sm font-medium">{title}</span>;
+                const titleEl = <span className="min-w-0 truncate font-medium text-sm">{title}</span>;
                 return meta?.json ? (
                   <Tooltip>
                     <TooltipTrigger asChild>{titleEl}</TooltipTrigger>
@@ -1795,8 +1799,8 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                 </Badge>
               )}
               {active.live && (
-                <span className="inline-flex items-center gap-1 rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-600 dark:text-blue-400">
-                  <span className="size-1 animate-pulse rounded-full bg-blue-500" />
+                <span className="inline-flex items-center gap-1 rounded-[2px] bg-info/15 px-1.5 py-0.5 font-medium text-[10px] text-info">
+                  <span className="size-1 animate-pulse rounded-full bg-info" />
                   {t("Live")}
                 </span>
               )}
@@ -1805,7 +1809,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                   ↑ {t("Earlier history")}
                 </span>
               )}
-              <div className="ml-auto flex min-w-0 max-w-full items-center justify-end gap-x-3 gap-y-1 text-xs text-muted-foreground max-sm:w-full max-sm:flex-wrap">
+              <div className="ml-auto flex min-w-0 max-w-full items-center justify-end gap-x-3 gap-y-1 text-muted-foreground text-xs max-sm:w-full max-sm:flex-wrap">
                 {tokenTotal.any && (
                   <Tooltip>
                     {/* Mobile uses short labels (In/Cache/Out): long labels wrap this row onto two lines, further squeezing the transcript. */}
@@ -1850,7 +1854,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
               const dm = active.role === "worker" ? sessionMeta.get(active.id) : undefined;
               if (!dm?.deleted) return null;
               return (
-                <div className="flex items-start gap-2 border-b border-destructive/30 bg-destructive/5 px-4 py-2.5 text-xs">
+                <div className="flex items-start gap-2 border-destructive/30 border-b bg-destructive/5 px-4 py-2.5 text-xs">
                   <Trash2Icon className="mt-0.5 size-3.5 shrink-0 text-destructive" />
                   <div className="min-w-0">
                     <span className="font-medium text-destructive">{t("This intent was deleted by the user")}</span>
@@ -1883,21 +1887,21 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
             to block so wide/unbreakable steps (long commands, code, URLs) can't blow
             out the width and defeat the truncation below — the transcript wraps to
             the panel instead of overflowing horizontally. */}
-            <ScrollArea type="auto" className="min-h-0 min-w-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
+            <ScrollArea type="auto" className="[&_[data-slot=scroll-area-viewport]>div]:block! min-h-0 min-w-0 flex-1">
               <div className="min-w-0 max-w-full p-4" ref={contentRef}>
                 {activeState?.loadingMore && (
-                  <div className="flex items-center justify-center gap-2 pb-2 text-xs text-muted-foreground">
+                  <div className="flex items-center justify-center gap-2 pb-2 text-muted-foreground text-xs">
                     <Loader2Icon className="size-3.5 animate-spin" />
                     {t("Loading earlier history…")}
                   </div>
                 )}
                 {showLoader ? (
-                  <div className="flex items-center gap-2 pl-9 text-xs text-muted-foreground">
+                  <div className="flex items-center gap-2 pl-9 text-muted-foreground text-xs">
                     <Loader2Icon className="size-3.5 animate-spin" />
                     {t("Loading activity stream…")}
                   </div>
                 ) : activeState?.error ? (
-                  <div className="flex items-center gap-2 pl-9 text-xs text-red-500">
+                  <div className="flex items-center gap-2 pl-9 text-danger text-xs">
                     <CircleXIcon className="size-3.5" />
                     {t("Failed to load: {error}", { error: activeState.error })}
                     <Button
@@ -1918,9 +1922,11 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                     focusedSeq={focusHistory.ready ? approvalFocus.state?.source?.seq : undefined}
                   />
                 ) : (
-                  <div className="pl-9 text-xs text-muted-foreground">
+                  <div className="pl-9 text-muted-foreground text-xs">
                     {isMain
-                      ? t("No conversation yet. Message the main agent below to steer exploration or step into the flow.")
+                      ? t(
+                          "No conversation yet. Message the main agent below to steer exploration or step into the flow.",
+                        )
                       : t("No activity records.")}
                   </div>
                 )}
@@ -1933,7 +1939,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                     {attachments.map((a) => (
                       <div
                         key={a.path}
-                        className="flex items-center gap-1.5 rounded-md border bg-muted/50 px-2 py-1 text-xs"
+                        className="flex items-center gap-1.5 rounded-[3px] border bg-muted/50 px-2 py-1 text-xs"
                         title={a.path}
                       >
                         <PaperclipIcon className="size-3 shrink-0 text-primary" />
@@ -2051,7 +2057,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                   <InputGroupAddon align="block-end">
                     <span
                       className={cn(
-                        "px-1 text-[10px] tabular-nums text-muted-foreground",
+                        "px-1 text-[10px] text-muted-foreground tabular-nums",
                         workerMessageCharCount(workerMessage) > MAX_WORKER_MESSAGE_CHARS && "text-destructive",
                       )}
                     >
@@ -2137,20 +2143,18 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
           <AlertDialogContent className="max-w-[min(32rem,calc(100vw-2rem))]">
             <AlertDialogHeader>
               <AlertDialogTitle>{t("Delete Worker #{id}?", { id: cancelIntent?.intent_id ?? "" })}</AlertDialogTitle>
-              <AlertDialogDescription className="break-words whitespace-normal">
-                {deleteMode === "hard" ? (
-                  boldMarkup(
-                    t(
-                      "**Hard delete** physically removes this intent and the downstream nodes **supported solely by it** (cascading to the leaves to avoid orphaned data); shared nodes, goals, and the task's root facts are kept. **This action is irreversible.** The planner is notified of the deletion and re-plans accordingly.",
-                    ),
-                  )
-                ) : (
-                  boldMarkup(
-                    t(
-                      '**Soft delete** marks the intent as "deleted" and records the reason; the intent node, execution records, registered facts, and findings **are all kept**. The planner receives "intent deleted by user + reason" and re-plans accordingly.',
-                    ),
-                  )
-                )}
+              <AlertDialogDescription className="whitespace-normal break-words">
+                {deleteMode === "hard"
+                  ? boldMarkup(
+                      t(
+                        "**Hard delete** physically removes this intent and the downstream nodes **supported solely by it** (cascading to the leaves to avoid orphaned data); shared nodes, goals, and the task's root facts are kept. **This action is irreversible.** The planner is notified of the deletion and re-plans accordingly.",
+                      ),
+                    )
+                  : boldMarkup(
+                      t(
+                        '**Soft delete** marks the intent as "deleted" and records the reason; the intent node, execution records, registered facts, and findings **are all kept**. The planner receives "intent deleted by user + reason" and re-plans accordingly.',
+                      ),
+                    )}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="grid gap-3 py-1">
@@ -2159,27 +2163,27 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
                   type="button"
                   onClick={() => setDeleteMode("soft")}
                   className={cn(
-                    "rounded-md border px-3 py-2 text-left text-sm transition-colors",
+                    "rounded-[3px] border px-3 py-2 text-left text-sm transition-colors",
                     deleteMode === "soft" ? "border-primary bg-primary/5" : "hover:bg-accent",
                   )}
                 >
                   <div className="font-medium">{t("Soft delete")}</div>
-                  <div className="text-xs text-muted-foreground">{t("Data kept, traceable")}</div>
+                  <div className="text-muted-foreground text-xs">{t("Data kept, traceable")}</div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setDeleteMode("hard")}
                   className={cn(
-                    "rounded-md border px-3 py-2 text-left text-sm transition-colors",
+                    "rounded-[3px] border px-3 py-2 text-left text-sm transition-colors",
                     deleteMode === "hard" ? "border-destructive bg-destructive/5" : "hover:bg-accent",
                   )}
                 >
                   <div className="font-medium">{t("Hard delete")}</div>
-                  <div className="text-xs text-muted-foreground">{t("Cascade removal, irreversible")}</div>
+                  <div className="text-muted-foreground text-xs">{t("Cascade removal, irreversible")}</div>
                 </button>
               </div>
               <div className="grid gap-2">
-                <label htmlFor="cancel-reason" className="text-sm font-medium">
+                <label htmlFor="cancel-reason" className="font-medium text-sm">
                   {t("Deletion reason (required)")}
                 </label>
                 <Textarea
@@ -2212,7 +2216,7 @@ export function SessionsTab({ taskId, taskPaused = false }: { taskId: string; ta
           <AlertDialogContent className="max-w-[min(32rem,calc(100vw-2rem))]">
             <AlertDialogHeader>
               <AlertDialogTitle>{t("Start a new session?")}</AlertDialogTitle>
-              <AlertDialogDescription className="break-words whitespace-normal">
+              <AlertDialogDescription className="whitespace-normal break-words">
                 {t(
                   "The current session will be archived (you can switch back anytime) and the main agent continues with a clean context. The task's graph, assets, and goals are unaffected.",
                 )}

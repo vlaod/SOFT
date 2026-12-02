@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { intlLocale, t } from "@/i18n";
 import { api } from "@/lib/api";
 import type { FindingTrafficDetail, TrafficDetail } from "@/lib/types";
-import { intlLocale, t } from "@/i18n";
 
 export function TrafficEvidenceViewer({
   findingId,
@@ -84,7 +84,7 @@ export function TrafficEvidenceViewer({
         ) : detail ? (
           <>
             {detail.binding.snapshot.rewritten ? (
-              <p className="text-xs text-amber-600 dark:text-amber-400">
+              <p className="text-warning text-xs">
                 {detail.binding.snapshot.rewrite_rule_ids?.length
                   ? t("Rewritten by capture rules: {ids}", {
                       ids: detail.binding.snapshot.rewrite_rule_ids.map((id) => `#${id}`).join(", "),
@@ -100,7 +100,7 @@ export function TrafficEvidenceViewer({
               {(["request", "response"] as const).map((side) => (
                 <TabsContent key={side} value={side}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-muted-foreground text-xs">
                       {t("Body {size} bytes", { size: detail[side].total.toLocaleString(intlLocale) })}
                       {detail[side].truncated ? ` · ${t("preview")}` : ""}
                     </span>
@@ -166,7 +166,9 @@ export function CapturedTrafficViewer({ id, onClose }: { id: string | null; onCl
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{t("Traffic preview")}</DialogTitle>
-          <DialogDescription>{t("Traffic ID: {id}. The full body is saved when binding.", { id: id ?? "" })}</DialogDescription>
+          <DialogDescription>
+            {t("Traffic ID: {id}. The full body is saved when binding.", { id: id ?? "" })}
+          </DialogDescription>
         </DialogHeader>
         {error ? (
           <Alert variant="destructive">

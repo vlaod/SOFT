@@ -24,9 +24,9 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { intlLocale, t } from "@/i18n";
 import { api } from "@/lib/api";
 import type { FindingTraffic, FindingTrafficBinding, TrafficEvidenceRole } from "@/lib/types";
-import { intlLocale, t } from "@/i18n";
 
 const ROLES: Record<TrafficEvidenceRole, string> = {
   baseline: t("Baseline"),
@@ -100,7 +100,9 @@ export function FindingTrafficPanel({
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle>{t("Linked traffic")} {data ? `(${data.bindings.length})` : ""}</CardTitle>
+            <CardTitle>
+              {t("Linked traffic")} {data ? `(${data.bindings.length})` : ""}
+            </CardTitle>
             {!readOnly ? (
               <Button variant="outline" size="sm" disabled={!data || busy} onClick={() => setAdding(true)}>
                 <PlusIcon data-icon="inline-start" />
@@ -110,7 +112,11 @@ export function FindingTrafficPanel({
               <Badge variant="outline">{t("Inherited evidence · read-only")}</Badge>
             )}
           </div>
-          <CardDescription>{t("Requests and responses organized in reproduction order. Bound evidence is kept even after raw traffic is purged.")}</CardDescription>
+          <CardDescription>
+            {t(
+              "Requests and responses organized in reproduction order. Bound evidence is kept even after raw traffic is purged.",
+            )}
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           {error ? (
@@ -129,12 +135,14 @@ export function FindingTrafficPanel({
             <Empty>
               <EmptyHeader>
                 <EmptyTitle>{t("No linked traffic")}</EmptyTitle>
-                <EmptyDescription>{t("Link baseline, vulnerability proof, and supplementary verification requests.")}</EmptyDescription>
+                <EmptyDescription>
+                  {t("Link baseline, vulnerability proof, and supplementary verification requests.")}
+                </EmptyDescription>
               </EmptyHeader>
             </Empty>
           ) : (
             data.bindings.map((b, index) => (
-              <div key={b.id} className="flex min-w-0 flex-col gap-2 rounded-md border p-3">
+              <div key={b.id} className="flex min-w-0 flex-col gap-2 rounded-[3px] border p-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline">
                     {index + 1}. {ROLES[b.role]}
@@ -142,18 +150,18 @@ export function FindingTrafficPanel({
                   <Badge variant="secondary">
                     {b.snapshot.method} · {b.snapshot.status}
                   </Badge>
-                  <span className="text-xs text-muted-foreground">{t("Evidence #{id}", { id: b.id })}</span>
+                  <span className="text-muted-foreground text-xs">{t("Evidence #{id}", { id: b.id })}</span>
                 </div>
                 <Button
                   variant="link"
-                  className="h-auto justify-start p-0 text-left whitespace-normal"
+                  className="h-auto justify-start whitespace-normal p-0 text-left"
                   onClick={() => setPreview(b.id)}
                 >
                   <span className="break-all font-mono text-xs">{b.snapshot.url}</span>
                 </Button>
-                {b.note ? <p className="text-sm whitespace-pre-wrap">{b.note}</p> : null}
+                {b.note ? <p className="whitespace-pre-wrap text-sm">{b.note}</p> : null}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-muted-foreground text-xs">
                     {new Date(b.snapshot.captured_at * 1000).toLocaleString(intlLocale)}
                   </span>
                   <div className="flex flex-wrap gap-1">
@@ -238,7 +246,9 @@ export function FindingTrafficPanel({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("Edit traffic evidence")}</DialogTitle>
-            <DialogDescription>{t("Explain how this set of requests/responses supports the vulnerability conclusion.")}</DialogDescription>
+            <DialogDescription>
+              {t("Explain how this set of requests/responses supports the vulnerability conclusion.")}
+            </DialogDescription>
           </DialogHeader>
           <FieldGroup>
             <Field>

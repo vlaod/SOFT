@@ -49,10 +49,11 @@ export function NavUser({
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <span className="relative inline-flex h-8 w-8 shrink-0">
-                <span className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/80 via-primary to-violet-500/80" />
-                <Avatar className="relative h-8 w-8 rounded-full ring-2 ring-background">
-                  <AvatarImage src="/logo.png" alt={user.name} />
-                  <AvatarFallback className="rounded-full">{getInitials(user.name)}</AvatarFallback>
+                <Avatar className="relative h-8 w-8 rounded-[4px] ring-1 ring-primary/30">
+                  <AvatarImage src="/logo.svg" alt={user.name} className="rounded-[4px]" />
+                  <AvatarFallback className="rounded-[4px] bg-primary/10 font-mono text-[11px] text-primary">
+                    {getInitials(user.name)}
+                  </AvatarFallback>
                 </Avatar>
               </span>
               <div className="grid flex-1 text-left text-sm leading-tight">
@@ -63,7 +64,7 @@ export function NavUser({
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-[4px]"
             side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={4}
@@ -71,10 +72,11 @@ export function NavUser({
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                 <span className="relative inline-flex h-8 w-8 shrink-0">
-                  <span className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/80 via-primary to-violet-500/80" />
-                  <Avatar className="relative h-8 w-8 rounded-full ring-2 ring-background">
-                    <AvatarImage src="/logo.png" alt={user.name} />
-                    <AvatarFallback className="rounded-full">{getInitials(user.name)}</AvatarFallback>
+                  <Avatar className="relative h-8 w-8 rounded-[4px] ring-1 ring-primary/30">
+                    <AvatarImage src="/logo.svg" alt={user.name} className="rounded-[4px]" />
+                    <AvatarFallback className="rounded-[4px] bg-primary/10 font-mono text-[11px] text-primary">
+                      {getInitials(user.name)}
+                    </AvatarFallback>
                   </Avatar>
                 </span>
                 <div className="grid flex-1 text-left text-sm leading-tight">

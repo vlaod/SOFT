@@ -256,9 +256,9 @@ function applyDslSuggestion(text: string, s: DslSuggestion): { text: string; cur
 }
 
 const KIND_STYLE: Record<string, string> = {
-  field: "text-blue-500 dark:text-blue-400",
-  operator: "text-amber-500 dark:text-amber-400",
-  logic: "text-emerald-500 dark:text-emerald-400",
+  field: "text-info ",
+  operator: "text-warning ",
+  logic: "text-success ",
 };
 
 // AssetDslSearch is the shared DSL search box: a monospace input with a
@@ -352,7 +352,7 @@ export function AssetDslSearch({
           className="h-8 pl-8 font-mono text-xs"
         />
         {open && suggestions.length > 0 && (
-          <div className="absolute top-full left-0 z-50 mt-1 w-max min-w-full max-w-sm rounded-md border bg-popover py-1 shadow-md">
+          <div className="absolute top-full left-0 z-50 mt-1 w-max min-w-full max-w-sm rounded-[3px] border bg-popover py-1 shadow-md">
             {suggestions.map((s, i) => (
               <button
                 type="button"
@@ -367,8 +367,8 @@ export function AssetDslSearch({
                   apply(s);
                 }}
               >
-                <span className={cn("shrink-0 font-mono text-xs font-semibold", KIND_STYLE[s.kind])}>{s.label}</span>
-                <span className="text-xs text-muted-foreground">{s.desc}</span>
+                <span className={cn("shrink-0 font-mono font-semibold text-xs", KIND_STYLE[s.kind])}>{s.label}</span>
+                <span className="text-muted-foreground text-xs">{s.desc}</span>
               </button>
             ))}
           </div>

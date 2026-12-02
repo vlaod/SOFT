@@ -28,13 +28,13 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { intlLocale, t } from "@/i18n";
 import { api } from "@/lib/api";
+import { setVisibleInterval } from "@/lib/polling";
 import { type Tone, toneClasses, toneDot } from "@/lib/status";
 import { taskAssetTypeLabel } from "@/lib/task-assets";
 import type { Edge, ExploreKind, FindingAsset, NewAssetType, TaskNode } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { setVisibleInterval } from "@/lib/polling";
-import { intlLocale, t } from "@/i18n";
 
 const PAGE_SIZES = [20, 50, 100];
 const POLL_MS = 8000;
@@ -47,50 +47,50 @@ const KIND_META: Record<string, KindMeta> = {
   begin: {
     label: t("Start"),
     icon: FlagIcon,
-    dot: "bg-slate-500",
-    chip: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
+    dot: "bg-muted-foreground",
+    chip: "bg-muted-foreground/15 text-muted-foreground ",
   },
   task: {
     label: t("Root task"),
     icon: FlagIcon,
-    dot: "bg-slate-500",
-    chip: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
+    dot: "bg-muted-foreground",
+    chip: "bg-muted-foreground/15 text-muted-foreground ",
   },
   goal: {
     label: t("Goal"),
     icon: TargetIcon,
-    dot: "bg-emerald-500",
-    chip: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    dot: "bg-success",
+    chip: "bg-success/15 text-success ",
   },
   intent: {
     label: t("Intent"),
     icon: CompassIcon,
-    dot: "bg-blue-500",
-    chip: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
+    dot: "bg-info",
+    chip: "bg-info/15 text-info ",
   },
   fact: {
     label: t("Fact"),
     icon: FlaskConicalIcon,
-    dot: "bg-amber-500",
-    chip: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+    dot: "bg-warning",
+    chip: "bg-warning/15 text-warning ",
   },
   finding: {
     label: t("Vulnerability"),
     icon: BugIcon,
-    dot: "bg-rose-500",
-    chip: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+    dot: "bg-critical",
+    chip: "bg-critical/15 text-critical ",
   },
   hint: {
     label: t("Hint"),
     icon: LightbulbIcon,
-    dot: "bg-violet-500",
-    chip: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
+    dot: "bg-chart-5",
+    chip: "bg-chart-5/15 text-chart-5 ",
   },
   digest: {
     label: t("Digest"),
     icon: LayersIcon,
-    dot: "bg-teal-500",
-    chip: "bg-teal-500/15 text-teal-600 dark:text-teal-400",
+    dot: "bg-success",
+    chip: "bg-success/15 text-success ",
   },
 };
 
@@ -194,7 +194,7 @@ function NodeStateBadge({ node }: { node: TaskNode }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[3px] border px-2 py-0.5 font-medium text-xs",
         toneClasses[meta.tone],
       )}
     >
@@ -207,7 +207,9 @@ function NodeStateBadge({ node }: { node: TaskNode }) {
 function KindChip({ kind }: { kind: string }) {
   const meta = KIND_META[kind] ?? KIND_META.fact;
   return (
-    <span className={cn("rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap", meta.chip)}>{meta.label}</span>
+    <span className={cn("whitespace-nowrap rounded-[2px] px-1.5 py-0.5 font-medium text-xs", meta.chip)}>
+      {meta.label}
+    </span>
   );
 }
 
@@ -217,7 +219,7 @@ function AssetList({ assets, dense = false }: { assets: FindingAsset[]; dense?: 
   if (assets.length === 0) return null;
   return (
     <div>
-      <div className="mb-1.5 text-xs font-medium text-muted-foreground">
+      <div className="mb-1.5 font-medium text-muted-foreground text-xs">
         {t("Assets involved · {count}", { count: assets.length })}
       </div>
       <ul className="flex flex-wrap gap-1.5">
@@ -229,12 +231,14 @@ function AssetList({ assets, dense = false }: { assets: FindingAsset[]; dense?: 
             <li
               key={a.id}
               className={cn(
-                "inline-flex max-w-full items-center gap-1.5 rounded-md border bg-background px-2 py-0.5",
+                "inline-flex max-w-full items-center gap-1.5 rounded-[3px] border bg-background px-2 py-0.5",
                 dense && "text-xs",
               )}
               title={`${typeLabel} · ${a.label}`}
             >
-              <span className="shrink-0 rounded bg-muted px-1 text-[10px] text-muted-foreground">{typeLabel}</span>
+              <span className="shrink-0 rounded-[2px] bg-muted px-1 text-[10px] text-muted-foreground">
+                {typeLabel}
+              </span>
               <code className="truncate font-mono text-xs">{a.label}</code>
             </li>
           );
@@ -255,20 +259,20 @@ function RelatedNodeCard({ node, assets }: { node: TaskNode; assets: FindingAsse
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <KindChip kind={kind} />
-        <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">#{node.id}</code>
+        <code className="rounded-[2px] bg-muted px-1.5 py-0.5 font-mono text-muted-foreground text-xs">#{node.id}</code>
         <NodeStateBadge node={node} />
         {node.priority > 0 && (kind === "goal" || kind === "intent") && (
-          <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">P{node.priority}</span>
+          <span className="rounded-[2px] bg-muted px-1.5 py-0.5 text-muted-foreground text-xs">P{node.priority}</span>
         )}
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+      <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground text-xs">
         <span>{t("Type {type}", { type: meta.label })}</span>
         <span>{t("Source {source}", { source: node.origin || "system" })}</span>
         <span>{Number.isNaN(ts) ? node.ts : new Date(ts).toLocaleString(intlLocale)}</span>
       </div>
-      <p className="line-clamp-4 text-xs break-words">{summary || t("(no summary)")}</p>
+      <p className="line-clamp-4 break-words text-xs">{summary || t("(no summary)")}</p>
       <AssetList assets={assets} dense />
-      <pre className="max-h-40 overflow-auto rounded border bg-muted/40 p-2 font-mono text-[11px] whitespace-pre-wrap">
+      <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-[2px] border bg-muted/40 p-2 font-mono text-[11px]">
         {prettyPayload(node.payload)}
       </pre>
     </div>
@@ -290,13 +294,13 @@ function RelatedList({
   if (rows.length === 0) return null;
   return (
     <div className="min-w-0 flex-1">
-      <div className="mb-1.5 text-xs font-medium text-muted-foreground">{title}</div>
+      <div className="mb-1.5 font-medium text-muted-foreground text-xs">{title}</div>
       <ul className="flex flex-col gap-1.5">
         {rows.map((row) => {
           const node = refs[row.id];
           return (
             <li key={`${row.rel}-${row.id}`} className="flex min-w-0 items-center gap-2 text-xs">
-              <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-muted-foreground">
+              <span className="shrink-0 rounded-[2px] bg-muted px-1.5 py-0.5 text-muted-foreground">
                 {REL_LABEL[row.rel] ?? row.rel}
               </span>
               {node ? (
@@ -352,7 +356,7 @@ function BroadcastRow({
   return (
     <div className={cn("relative grid grid-cols-[4.5rem_1.75rem_1fr] gap-x-2", fresh && "bg-primary/5")}>
       {/* Time column */}
-      <div className="py-3 text-right text-xs text-muted-foreground tabular-nums">
+      <div className="py-3 text-right text-muted-foreground text-xs tabular-nums">
         <div>{Number.isNaN(ts) ? "--:--:--" : clockFmt.format(ts)}</div>
         <div className="text-[11px] opacity-70">{relTime(ts, now)}</div>
       </div>
@@ -383,25 +387,29 @@ function BroadcastRow({
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               <KindChip kind={kind} />
-              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">#{node.id}</code>
+              <code className="rounded-[2px] bg-muted px-1.5 py-0.5 font-mono text-muted-foreground text-xs">
+                #{node.id}
+              </code>
               <NodeStateBadge node={node} />
               {node.priority > 0 && (kind === "goal" || kind === "intent") && (
-                <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">P{node.priority}</span>
+                <span className="rounded-[2px] bg-muted px-1.5 py-0.5 text-muted-foreground text-xs">
+                  P{node.priority}
+                </span>
               )}
               {fresh && (
-                <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
+                <span className="rounded-[2px] bg-primary px-1.5 py-0.5 font-semibold text-[10px] text-primary-foreground">
                   {t("New")}
                 </span>
               )}
-              <span className="ml-auto shrink-0 text-xs text-muted-foreground">{node.origin || "system"}</span>
+              <span className="ml-auto shrink-0 text-muted-foreground text-xs">{node.origin || "system"}</span>
             </div>
             <p className={cn("mt-1 text-sm", !open && "line-clamp-2")}>{summary || t("Node #{id}", { id: node.id })}</p>
           </div>
         </button>
 
         {open && (
-          <div className="mt-2 ml-5 flex flex-col gap-3 rounded-md border bg-muted/30 p-3">
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <div className="mt-2 ml-5 flex flex-col gap-3 rounded-[3px] border bg-muted/30 p-3">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground text-xs">
               <span>
                 {t("Node")} <code className="font-mono">#{node.id}</code>
               </span>
@@ -410,7 +418,7 @@ function BroadcastRow({
               <span>{Number.isNaN(ts) ? node.ts : new Date(ts).toLocaleString(intlLocale)}</span>
             </div>
             {node.state === "deleted" && node.delete_reason && (
-              <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs">
+              <div className="rounded-[3px] border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs">
                 <span className="font-medium text-destructive">{t("Deletion reason")}</span>
                 <span className="ml-2 break-words text-muted-foreground">{node.delete_reason}</span>
               </div>
@@ -423,8 +431,8 @@ function BroadcastRow({
               </div>
             )}
             <div>
-              <div className="mb-1.5 text-xs font-medium text-muted-foreground">payload</div>
-              <pre className="max-h-64 overflow-auto rounded-md border bg-background p-3 font-mono text-xs whitespace-pre-wrap">
+              <div className="mb-1.5 font-medium text-muted-foreground text-xs">payload</div>
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-[3px] border bg-background p-3 font-mono text-xs">
                 {prettyPayload(node.payload)}
               </pre>
             </div>
@@ -593,7 +601,7 @@ export function BroadcastTab({ taskId }: { taskId: string }) {
                 onClick={() => toggleKind(kind)}
                 aria-pressed={active}
                 className={cn(
-                  "rounded-md border px-2 py-0.5 text-xs font-medium transition-colors",
+                  "rounded-[3px] border px-2 py-0.5 font-medium text-xs transition-colors",
                   active ? meta.chip : "border-transparent text-muted-foreground hover:bg-accent",
                 )}
               >
@@ -651,7 +659,7 @@ export function BroadcastTab({ taskId }: { taskId: string }) {
         <button
           type="button"
           onClick={backToLive}
-          className="flex w-full items-center justify-center gap-1.5 border-b bg-primary/10 py-1.5 text-xs font-medium text-primary hover:bg-primary/15"
+          className="flex w-full items-center justify-center gap-1.5 border-b bg-primary/10 py-1.5 font-medium text-primary text-xs hover:bg-primary/15"
         >
           <ArrowUpToLineIcon className="size-3.5" />
           {t("{count} new broadcasts · Back to latest", { count: pending > 99 ? "99+" : pending })}
@@ -666,7 +674,7 @@ export function BroadcastTab({ taskId }: { taskId: string }) {
             ))}
           </div>
         ) : items.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">
+          <p className="py-10 text-center text-muted-foreground text-sm">
             {query || kinds.length > 0
               ? t("No broadcasts match the filters.")
               : t("This task has not produced any exploration nodes yet.")}
@@ -674,7 +682,7 @@ export function BroadcastTab({ taskId }: { taskId: string }) {
         ) : (
           groups.map((group) => (
             <div key={group.day}>
-              <div className="py-2 pl-[6.25rem] text-xs font-medium text-muted-foreground">{group.day}</div>
+              <div className="py-2 pl-[6.25rem] font-medium text-muted-foreground text-xs">{group.day}</div>
               {group.rows.map((node) => (
                 <BroadcastRow
                   key={node.id}
@@ -691,7 +699,7 @@ export function BroadcastTab({ taskId }: { taskId: string }) {
         )}
       </CardContent>
 
-      <CardFooter className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5 text-xs text-muted-foreground">
+      <CardFooter className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5 text-muted-foreground text-xs">
         <Select
           value={String(size)}
           onValueChange={(v) => {

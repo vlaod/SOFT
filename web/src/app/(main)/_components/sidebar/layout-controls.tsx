@@ -5,9 +5,9 @@ import {
   LanguagesIcon,
   LayoutDashboardIcon,
   MonitorIcon,
+  PaletteIcon,
   PanelLeftIcon,
   PanelTopIcon,
-  PaletteIcon,
   RotateCcwIcon,
   Settings,
   SlidersHorizontalIcon,
@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { LOCALES, type Locale, locale, setLocale, t } from "@/i18n";
 import { type FontKey, fontOptions } from "@/lib/fonts/registry";
 import type { ContentLayout, NavbarStyle, SidebarCollapsible, SidebarVariant } from "@/lib/preferences/layout";
 import {
@@ -32,13 +33,12 @@ import { PREFERENCE_DEFAULTS } from "@/lib/preferences/preferences-config";
 import { persistPreference } from "@/lib/preferences/preferences-storage";
 import { THEME_PRESET_OPTIONS, type ThemeMode, type ThemePreset } from "@/lib/preferences/theme";
 import { applyThemePreset } from "@/lib/preferences/theme-utils";
-import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
-import { type Locale, LOCALES, locale, setLocale, t } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
 function SectionLabel({ icon: Icon, children }: { icon: React.ElementType; children: React.ReactNode }) {
   return (
-    <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className="mb-2 flex items-center gap-1.5 font-semibold text-[11px] text-muted-foreground uppercase tracking-wider">
       <Icon className="size-3.5" />
       {children}
     </div>
@@ -119,7 +119,8 @@ export function LayoutControls() {
     onFontChange(PREFERENCE_DEFAULTS.font);
   };
 
-  const toggleCls = "**:data-[slot=toggle-group]:w-full **:data-[slot=toggle-group-item]:flex-1 **:data-[slot=toggle-group-item]:text-xs";
+  const toggleCls =
+    "**:data-[slot=toggle-group]:w-full **:data-[slot=toggle-group-item]:flex-1 **:data-[slot=toggle-group-item]:text-xs";
 
   return (
     <Popover>
@@ -131,11 +132,11 @@ export function LayoutControls() {
       <PopoverContent align="end" className="w-[21rem] p-0">
         {/* Header */}
         <div className="flex items-center gap-3 border-b px-4 py-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-[4px] bg-primary/10 text-primary">
             <SlidersHorizontalIcon className="size-4" />
           </div>
           <div className="space-y-0.5">
-            <h4 className="text-sm font-semibold leading-none">{t("Settings")}</h4>
+            <h4 className="font-semibold text-sm leading-none">{t("Settings")}</h4>
             <p className="text-[11px] text-muted-foreground">{t("Customize your dashboard layout preferences.")}</p>
           </div>
         </div>
@@ -198,7 +199,9 @@ export function LayoutControls() {
                               className="size-2.5 rounded-full"
                               style={{
                                 backgroundColor:
-                                  (resolvedThemeMode ?? "light") === "dark" ? preset.primary.dark : preset.primary.light,
+                                  (resolvedThemeMode ?? "light") === "dark"
+                                    ? preset.primary.dark
+                                    : preset.primary.light,
                               }}
                             />
                             {preset.label}

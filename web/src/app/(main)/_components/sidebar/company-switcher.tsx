@@ -80,14 +80,14 @@ export function CompanySwitcher() {
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               {active ? (
-                <Avatar className="size-8 shrink-0 rounded-md">
+                <Avatar className="size-8 shrink-0 rounded-[3px]">
                   {active.logo ? <AvatarImage src={active.logo} alt={active.name} /> : null}
-                  <AvatarFallback className="rounded-md text-xs">
+                  <AvatarFallback className="rounded-[3px] text-xs">
                     {(active.name.trim()[0] ?? "?").toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
               ) : (
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-accent">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-[3px] bg-sidebar-accent">
                   <LayersIcon className="size-4" />
                 </div>
               )}

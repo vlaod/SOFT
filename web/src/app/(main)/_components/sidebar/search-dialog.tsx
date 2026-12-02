@@ -135,13 +135,14 @@ export function SearchDialog() {
     <>
       <Button
         onClick={() => handleOpenChange(true)}
-        variant="link"
-        className="px-0! font-normal text-muted-foreground hover:no-underline"
+        variant="outline"
+        size="sm"
+        className="h-8 justify-start gap-2 border-border/60 bg-card/50 px-2.5 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.08em] hover:border-primary/30 hover:text-foreground md:min-w-[260px]"
       >
-        <Search data-icon="inline-start" />
-        {t("Search")}
-        <kbd className="inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[10px]">
-          <span className="text-xs">⌘</span>J
+        <Search data-icon="inline-start" className="size-3.5" />
+        <span className="flex-1 text-left">{t("Search")}</span>
+        <kbd className="inline-flex h-4.5 select-none items-center gap-1 rounded-[2px] border border-border/70 bg-muted/60 px-1.5 font-medium font-mono text-[9px]">
+          <span className="text-[10px]">⌘</span>J
         </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={handleOpenChange}>

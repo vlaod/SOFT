@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 
 import { useRouter } from "next/navigation";
 
+import { AuthBrandPanel } from "@/app/(auth)/_components/auth-brand-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { APP_CONFIG } from "@/config/app-config";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
@@ -62,26 +64,39 @@ export default function SetupPage() {
   if (checking) return null;
 
   return (
-    <div className="flex h-dvh">
-      {/* Left panel */}
-      <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex items-center justify-center">
-          <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
-          <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
-          <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <picture className="contents">
-            <img src="/logo.png" alt="Центр" width={160} height={160} className="relative" />
-          </picture>
-        </div>
-      </div>
+    <div className="flex min-h-dvh bg-background">
+      <AuthBrandPanel variant="setup" />
 
-      {/* Right panel */}
-      <div className="flex w-full items-center justify-center bg-background p-8 lg:w-2/3">
-        <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
-          <div className="space-y-4 text-center">
-            <h2 className="text-2xl font-medium tracking-tight">{unavailable ? t("Cannot confirm initialization state") : t("Set initial password")}</h2>
-            <p className="mx-auto max-w-xl text-muted-foreground">
+      <main className="relative flex w-full min-w-0 flex-col lg:w-[56%]">
+        <header className="flex h-14 shrink-0 items-center justify-between border-border/60 border-b px-5 md:px-8">
+          <div className="flex items-center gap-2.5 lg:hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="Центр" width={28} height={28} className="size-7 rounded-[4px]" />
+            <span className="font-semibold text-sm tracking-tight">{APP_CONFIG.name}</span>
+          </div>
+          <span className="mono-label hidden lg:block">{"// INITIALIZATION"}</span>
+          <span className="ml-auto flex items-center gap-2 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.08em]">
+            <span className="size-1.5 rounded-full bg-warning" />
+            FIRST RUN
+          </span>
+        </header>
+
+        <div className="flex flex-1 items-center justify-center px-5 py-12 md:px-8">
+          <div className="w-full max-w-[400px]">
+            <div className="mb-10 flex items-center gap-4 lg:hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.svg" alt="Центр" width={56} height={56} className="size-14 rounded-[4px]" />
+              <div>
+                <p className="font-semibold tracking-tight">{APP_CONFIG.name}</p>
+                <p className="mono-label mt-1">FIRST-RUN INITIALIZATION</p>
+              </div>
+            </div>
+
+            <p className="mono-label text-primary/80">{"AUTH // INITIALIZATION"}</p>
+            <h1 className="mt-3 font-semibold text-xl tracking-tight">
+              {unavailable ? t("Cannot confirm initialization state") : t("Set initial password")}
+            </h1>
+            <p className="mt-1.5 text-muted-foreground text-xs leading-relaxed">
               {unavailable
                 ? t(
                     "The backend or database is temporarily unavailable. To avoid overwriting a password already set on this instance, setup is temporarily closed — restore the service and try again.",
@@ -90,64 +105,119 @@ export default function SetupPage() {
                     "First time using Center? Enter the setup token from the server log, then set a login password for the account (at least 12 characters)",
                   )}
             </p>
-          </div>
-          {unavailable ? (
-            <div className="flex flex-col gap-4">
-              {error && <p className="text-center text-sm text-destructive">{error}</p>}
-              <Button type="button" className="w-full" onClick={() => window.location.reload()}>
-                {t("Retry")}
-              </Button>
+
+            {unavailable ? (
+              <div className="mt-8 flex flex-col gap-4">
+                {error && (
+                  <p
+                    role="alert"
+                    className="flex items-start gap-2 rounded-[3px] border border-danger/30 bg-danger/10 px-3 py-2 text-danger text-xs leading-relaxed"
+                  >
+                    <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.08em]">ERR</span>
+                    {error}
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  size="lg"
+                  className="h-9 w-full font-mono text-[11px] uppercase tracking-[0.12em]"
+                  onClick={() => window.location.reload()}
+                >
+                  {t("Retry")}
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
+                <div className="space-y-2">
+                  <div className="flex items-baseline justify-between">
+                    <Label htmlFor="setup-token" className="mono-label text-foreground/80">
+                      {t("Setup token")}
+                    </Label>
+                    <span className="mono-label text-muted-foreground/50">SERVER LOG</span>
+                  </div>
+                  <Input
+                    id="setup-token"
+                    value={setupToken}
+                    onChange={(e) => setSetupToken(e.target.value)}
+                    placeholder={t("Printed in the server log at startup")}
+                    autoFocus
+                    autoComplete="off"
+                    className="h-9 bg-card font-mono"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <div className="flex items-baseline justify-between">
+                    <Label htmlFor="password" className="mono-label text-foreground/80">
+                      {t("New password")}
+                    </Label>
+                    <span className="mono-label text-muted-foreground/50">MIN 12 CHARS</span>
+                  </div>
+                  <Input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t("At least 12 characters")}
+                    autoComplete="new-password"
+                    className="h-9 bg-card"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirm" className="mono-label text-foreground/80">
+                    {t("Confirm password")}
+                  </Label>
+                  <Input
+                    id="confirm"
+                    type="password"
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    placeholder={t("Enter the password again")}
+                    autoComplete="new-password"
+                    className="h-9 bg-card"
+                  />
+                </div>
+
+                {error && (
+                  <p
+                    role="alert"
+                    className="flex items-start gap-2 rounded-[3px] border border-danger/30 bg-danger/10 px-3 py-2 text-danger text-xs leading-relaxed"
+                  >
+                    <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.08em]">ERR</span>
+                    {error}
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="mt-1 h-9 w-full font-mono text-[11px] uppercase tracking-[0.12em]"
+                  disabled={loading || !setupToken.trim() || !password || !confirm}
+                >
+                  {loading ? t("Saving...") : t("Set password and sign in")}
+                </Button>
+
+                <p className="rounded-[3px] border border-border/70 bg-card px-3 py-2.5 text-[11px] text-muted-foreground leading-relaxed">
+                  <span className="mono-label mr-2 text-warning">NOTE</span>
+                  {t(
+                    "Traffic capture is off by default. Enable it in System settings after setup if you need provable HTTP findings — captured traffic is required for findings to prove goals.",
+                  )}
+                </p>
+              </form>
+            )}
+
+            <div className="mt-10 flex items-center gap-3 font-mono text-[9px] text-muted-foreground/50 uppercase tracking-[0.14em]">
+              <span className="h-px flex-1 bg-border/60" />
+              SECURE CHANNEL
+              <span className="h-px flex-1 bg-border/60" />
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="setup-token">{t("Setup token")}</Label>
-                <Input
-                  id="setup-token"
-                  value={setupToken}
-                  onChange={(e) => setSetupToken(e.target.value)}
-                  placeholder={t("Printed in the server log at startup")}
-                  autoFocus
-                  autoComplete="off"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="password">{t("New password")}</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={t("At least 12 characters")}
-                  autoComplete="new-password"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="confirm">{t("Confirm password")}</Label>
-                <Input
-                  id="confirm"
-                  type="password"
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder={t("Enter the password again")}
-                  autoComplete="new-password"
-                />
-              </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
-              <Button
-                type="submit"
-                className="w-full"
-                disabled={loading || !setupToken.trim() || !password || !confirm}
-              >
-                {loading ? t("Saving...") : t("Set password and sign in")}
-              </Button>
-              <p className="rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                {t("Traffic capture is off by default. Enable it in System settings after setup if you need provable HTTP findings — captured traffic is required for findings to prove goals.")}
-              </p>
-            </form>
-          )}
+          </div>
         </div>
-      </div>
+
+        <footer className="flex shrink-0 items-center justify-between border-border/60 border-t px-5 py-3 font-mono text-[9px] text-muted-foreground/50 uppercase tracking-[0.1em] md:px-8">
+          <span>{APP_CONFIG.copyright}</span>
+          <span>BUILD {APP_CONFIG.version}</span>
+        </footer>
+      </main>
     </div>
   );
 }

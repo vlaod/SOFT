@@ -248,7 +248,7 @@ export default function ChatBridgePage() {
                 )}
               </p>
               {form.enabled && parseChats(form.chats).length === 0 && (
-                <p className="text-amber-600 text-xs dark:text-amber-400">
+                <p className="text-warning text-xs">
                   {t(
                     "No chat is allowed yet: the bot refuses every chat and replies with its chat ID. Add your chat ID here or switch on full access.",
                   )}

@@ -45,12 +45,12 @@ export function AccountSwitcher({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Avatar className="size-8 rounded-lg">
+          <Avatar className="size-8 rounded-[4px]">
             <AvatarImage src={activeUser.avatar || undefined} alt={activeUser.name} />
             <AvatarFallback>{getInitials(activeUser.name)}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="min-w-56 space-y-1 rounded-lg" side="bottom" align="end" sideOffset={4}>
+        <DropdownMenuContent className="min-w-56 space-y-1 rounded-[4px]" side="bottom" align="end" sideOffset={4}>
           {users.map((user) => (
             <DropdownMenuItem
               key={user.email}
@@ -59,7 +59,7 @@ export function AccountSwitcher({
               onClick={() => setActiveUser(user)}
             >
               <div className="flex w-full items-center gap-2 px-1 py-1.5">
-                <Avatar className="size-9 rounded-lg">
+                <Avatar className="size-9 rounded-[4px]">
                   <AvatarImage src={user.avatar || undefined} alt={user.name} />
                   <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                 </Avatar>
