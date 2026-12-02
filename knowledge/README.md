@@ -15,7 +15,7 @@ when the description was cut, and the canonical URL.
 ## Sources and licenses
 
 The data files are generated from the official sources and keep their own
-licenses. They are not covered by the repository's AGPL-3.0 license.
+licenses.
 
 | source | license | source |
 |---|---|---|
