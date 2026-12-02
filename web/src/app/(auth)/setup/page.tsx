@@ -74,10 +74,13 @@ export default function SetupPage() {
             <img src="/logo.svg" alt="Центр" width={28} height={28} className="size-7 rounded-[4px]" />
             <span className="font-semibold text-sm tracking-tight">{APP_CONFIG.name}</span>
           </div>
-          <span className="mono-label hidden lg:block">{"// INITIALIZATION"}</span>
+          <span className="mono-label hidden lg:block">
+            {"// "}
+            {t("INITIALIZATION")}
+          </span>
           <span className="ml-auto flex items-center gap-2 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.08em]">
             <span className="size-1.5 rounded-full bg-warning" />
-            FIRST RUN
+            {t("FIRST RUN")}
           </span>
         </header>
 
@@ -88,11 +91,11 @@ export default function SetupPage() {
               <img src="/logo.svg" alt="Центр" width={56} height={56} className="size-14 rounded-[4px]" />
               <div>
                 <p className="font-semibold tracking-tight">{APP_CONFIG.name}</p>
-                <p className="mono-label mt-1">FIRST-RUN INITIALIZATION</p>
+                <p className="mono-label mt-1">{t("FIRST-RUN INITIALIZATION")}</p>
               </div>
             </div>
 
-            <p className="mono-label text-primary/80">{"AUTH // INITIALIZATION"}</p>
+            <p className="mono-label text-primary/80">{t("AUTH // INITIALIZATION")}</p>
             <h1 className="mt-3 font-semibold text-xl tracking-tight">
               {unavailable ? t("Cannot confirm initialization state") : t("Set initial password")}
             </h1>
@@ -113,7 +116,7 @@ export default function SetupPage() {
                     role="alert"
                     className="flex items-start gap-2 rounded-[3px] border border-danger/30 bg-danger/10 px-3 py-2 text-danger text-xs leading-relaxed"
                   >
-                    <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.08em]">ERR</span>
+                    <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.08em]">{t("ERR")}</span>
                     {error}
                   </p>
                 )}
@@ -133,7 +136,7 @@ export default function SetupPage() {
                     <Label htmlFor="setup-token" className="mono-label text-foreground/80">
                       {t("Setup token")}
                     </Label>
-                    <span className="mono-label text-muted-foreground/50">SERVER LOG</span>
+                    <span className="mono-label text-muted-foreground/50">{t("SERVER LOG")}</span>
                   </div>
                   <Input
                     id="setup-token"
@@ -150,7 +153,7 @@ export default function SetupPage() {
                     <Label htmlFor="password" className="mono-label text-foreground/80">
                       {t("New password")}
                     </Label>
-                    <span className="mono-label text-muted-foreground/50">MIN 12 CHARS</span>
+                    <span className="mono-label text-muted-foreground/50">{t("MIN 12 CHARS")}</span>
                   </div>
                   <Input
                     id="password"
@@ -182,7 +185,7 @@ export default function SetupPage() {
                     role="alert"
                     className="flex items-start gap-2 rounded-[3px] border border-danger/30 bg-danger/10 px-3 py-2 text-danger text-xs leading-relaxed"
                   >
-                    <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.08em]">ERR</span>
+                    <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.08em]">{t("ERR")}</span>
                     {error}
                   </p>
                 )}
@@ -197,7 +200,7 @@ export default function SetupPage() {
                 </Button>
 
                 <p className="rounded-[3px] border border-border/70 bg-card px-3 py-2.5 text-[11px] text-muted-foreground leading-relaxed">
-                  <span className="mono-label mr-2 text-warning">NOTE</span>
+                  <span className="mono-label mr-2 text-warning">{t("NOTE")}</span>
                   {t(
                     "Traffic capture is off by default. Enable it in System settings after setup if you need provable HTTP findings — captured traffic is required for findings to prove goals.",
                   )}
@@ -207,7 +210,7 @@ export default function SetupPage() {
 
             <div className="mt-10 flex items-center gap-3 font-mono text-[9px] text-muted-foreground/50 uppercase tracking-[0.14em]">
               <span className="h-px flex-1 bg-border/60" />
-              SECURE CHANNEL
+              {t("SECURE CHANNEL")}
               <span className="h-px flex-1 bg-border/60" />
             </div>
           </div>
@@ -215,7 +218,9 @@ export default function SetupPage() {
 
         <footer className="flex shrink-0 items-center justify-between border-border/60 border-t px-5 py-3 font-mono text-[9px] text-muted-foreground/50 uppercase tracking-[0.1em] md:px-8">
           <span>{APP_CONFIG.copyright}</span>
-          <span>BUILD {APP_CONFIG.version}</span>
+          <span>
+            {t("BUILD")} {APP_CONFIG.version}
+          </span>
         </footer>
       </main>
     </div>

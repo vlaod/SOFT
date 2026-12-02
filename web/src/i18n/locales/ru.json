@@ -2784,5 +2784,21 @@
   "STATUS": "СТАТУС",
   "READY": "ГОТОВО",
   "AUTONOMOUS": "АВТОНОМНЫЙ",
-  "NODE": "УЗЕЛ"
+  "NODE": "УЗЕЛ",
+  "AUTHENTICATION": "АУТЕНТИФИКАЦИЯ",
+  "UNVERIFIED": "НЕ ПОДТВЕРЖДЕНО",
+  "AUTONOMOUS PENTEST CONSOLE": "АВТОНОМНАЯ КОНСОЛЬ ПЕНТЕСТА",
+  "AUTH // ACCESS GATE": "ВХОД // ДОСТУП",
+  "REQUIRED": "ОБЯЗАТЕЛЬНО",
+  "SECURE CHANNEL": "ЗАЩИЩЁННЫЙ КАНАЛ",
+  "INITIALIZATION": "ИНИЦИАЛИЗАЦИЯ",
+  "FIRST RUN": "ПЕРВЫЙ ЗАПУСК",
+  "AUTH // INITIALIZATION": "ВХОД // ИНИЦИАЛИЗАЦИЯ",
+  "SERVER LOG": "ЛОГ СЕРВЕРА",
+  "MIN 12 CHARS": "МИН. 12 СИМВОЛОВ",
+  "NOTE": "ПРИМЕЧАНИЕ",
+  "ERR": "ОШИБКА",
+  "SYSTEM OVERVIEW": "ОБЗОР СИСТЕМЫ",
+  "FINDINGS REGISTRY": "РЕЕСТР НАХОДОК",
+  "TRAFFIC RECORDER": "РЕГИСТРАТОР ТРАФИКА"
 }

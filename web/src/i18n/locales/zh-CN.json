@@ -2784,5 +2784,21 @@
   "STATUS": "状态",
   "READY": "就绪",
   "AUTONOMOUS": "自主",
-  "NODE": "节点"
+  "NODE": "节点",
+  "AUTHENTICATION": "身份验证",
+  "UNVERIFIED": "未验证",
+  "AUTONOMOUS PENTEST CONSOLE": "自主渗透测试控制台",
+  "AUTH // ACCESS GATE": "认证 // 访问入口",
+  "REQUIRED": "必填",
+  "SECURE CHANNEL": "安全通道",
+  "INITIALIZATION": "初始化",
+  "FIRST RUN": "首次运行",
+  "AUTH // INITIALIZATION": "认证 // 初始化",
+  "SERVER LOG": "服务器日志",
+  "MIN 12 CHARS": "至少 12 个字符",
+  "NOTE": "注意",
+  "ERR": "错误",
+  "SYSTEM OVERVIEW": "系统概览",
+  "FINDINGS REGISTRY": "发现登记",
+  "TRAFFIC RECORDER": "流量记录器"
 }

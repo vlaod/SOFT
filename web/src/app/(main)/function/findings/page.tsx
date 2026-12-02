@@ -1010,7 +1010,10 @@ export default function FindingsPage() {
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="mono-label text-primary/80">{"// FINDINGS REGISTRY"}</p>
+          <p className="mono-label text-primary/80">
+            {"// "}
+            {t("FINDINGS REGISTRY")}
+          </p>
           <h1 className="mt-2 font-semibold text-xl tracking-tight">{t("Findings")}</h1>
           <p className="mt-1 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.04em]">
             {t("Cross-task vulnerability overview")}

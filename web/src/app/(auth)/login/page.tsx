@@ -79,10 +79,13 @@ export default function LoginPage() {
             <img src="/logo.svg" alt="Центр" width={28} height={28} className="size-7 rounded-[4px]" />
             <span className="font-semibold text-sm tracking-tight">{APP_CONFIG.name}</span>
           </div>
-          <span className="mono-label hidden lg:block">{"// AUTHENTICATION"}</span>
+          <span className="mono-label hidden lg:block">
+            {"// "}
+            {t("AUTHENTICATION")}
+          </span>
           <span className="ml-auto flex items-center gap-2 font-mono text-[10px] text-muted-foreground uppercase tracking-[0.08em]">
             <span className="size-1.5 rounded-full border border-warning bg-warning/30" />
-            UNVERIFIED
+            {t("UNVERIFIED")}
           </span>
         </header>
 
@@ -93,11 +96,11 @@ export default function LoginPage() {
               <img src="/logo.svg" alt="Центр" width={56} height={56} className="size-14 rounded-[4px]" />
               <div>
                 <p className="font-semibold tracking-tight">{APP_CONFIG.name}</p>
-                <p className="mono-label mt-1">AUTONOMOUS PENTEST CONSOLE</p>
+                <p className="mono-label mt-1">{t("AUTONOMOUS PENTEST CONSOLE")}</p>
               </div>
             </div>
 
-            <p className="mono-label text-primary/80">{"AUTH // ACCESS GATE"}</p>
+            <p className="mono-label text-primary/80">{t("AUTH // ACCESS GATE")}</p>
             <h1 className="mt-3 font-semibold text-xl tracking-tight">{t("Sign in")}</h1>
             <p className="mt-1.5 text-muted-foreground text-xs leading-relaxed">
               {t("Welcome back — enter your password to continue")}
@@ -109,7 +112,7 @@ export default function LoginPage() {
                   <Label htmlFor="password" className="mono-label text-foreground/80">
                     {t("Password")}
                   </Label>
-                  <span className="mono-label text-muted-foreground/50">REQUIRED</span>
+                  <span className="mono-label text-muted-foreground/50">{t("REQUIRED")}</span>
                 </div>
                 <Input
                   id="password"
@@ -127,7 +130,7 @@ export default function LoginPage() {
                   role="alert"
                   className="flex items-start gap-2 rounded-[3px] border border-danger/30 bg-danger/10 px-3 py-2 text-danger text-xs leading-relaxed"
                 >
-                  <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.08em]">ERR</span>
+                  <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.08em]">{t("ERR")}</span>
                   {error}
                 </p>
               )}
@@ -143,7 +146,7 @@ export default function LoginPage() {
 
             <div className="mt-10 flex items-center gap-3 font-mono text-[9px] text-muted-foreground/50 uppercase tracking-[0.14em]">
               <span className="h-px flex-1 bg-border/60" />
-              SECURE CHANNEL
+              {t("SECURE CHANNEL")}
               <span className="h-px flex-1 bg-border/60" />
             </div>
           </div>
@@ -151,7 +154,9 @@ export default function LoginPage() {
 
         <footer className="flex shrink-0 items-center justify-between border-border/60 border-t px-5 py-3 font-mono text-[9px] text-muted-foreground/50 uppercase tracking-[0.1em] md:px-8">
           <span>{APP_CONFIG.copyright}</span>
-          <span>BUILD {APP_CONFIG.version}</span>
+          <span>
+            {t("BUILD")} {APP_CONFIG.version}
+          </span>
         </footer>
       </main>
     </div>

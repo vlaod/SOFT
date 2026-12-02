@@ -493,7 +493,10 @@ export default function DashboardPage() {
       {/* ── Header ── */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mono-label text-primary/80">{"// SYSTEM OVERVIEW"}</p>
+          <p className="mono-label text-primary/80">
+            {"// "}
+            {t("SYSTEM OVERVIEW")}
+          </p>
           <div className="mt-2 flex items-center gap-2.5">
             <h1 className="font-semibold text-xl tracking-tight">{t("Overview")}</h1>
             <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[9px] text-primary uppercase tracking-[0.08em]">

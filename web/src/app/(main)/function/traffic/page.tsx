@@ -439,7 +439,10 @@ export default function TrafficPage() {
     <div className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="mono-label text-primary/80">{"// TRAFFIC RECORDER"}</p>
+          <p className="mono-label text-primary/80">
+            {"// "}
+            {t("TRAFFIC RECORDER")}
+          </p>
           <div className="mt-2 flex items-center gap-2">
             <h1 className="font-semibold text-xl tracking-tight">{t("Traffic")}</h1>
             <span className="flex items-center gap-1.5 rounded-[2px] border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[9px] text-primary uppercase tracking-[0.08em]">
